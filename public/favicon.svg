@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">HelpConnect</title>
+  <desc id="desc">HelpConnect golden compass mark on a deep royal blue background</desc>
+  <rect width="64" height="64" rx="16" fill="#073B78"/>
+  <circle cx="32" cy="32" r="19" fill="none" stroke="#FFC928" stroke-width="3" opacity=".9"/>
+  <path d="M39.5 24.5 35 35l-10.5 4.5L29 29l10.5-4.5Z" fill="#FFC928"/>
+  <path d="m35 35-5.5-6 10-4.5L35 35Z" fill="#fff" opacity=".92"/>
+  <circle cx="32" cy="32" r="2.8" fill="#073B78"/>
+</svg>
