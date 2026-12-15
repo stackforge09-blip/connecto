@@ -20,9 +20,10 @@ class LocationController extends Controller
         string $stateSlug,
         string $citySlug,
         BusinessSearchService $searchService,
-        SeoMetadataService $seoService
+        SeoMetadataService $seoService,
+        PublicCacheService $publicCache
     ): View {
-        return $this->renderLocationDirectory($request, $stateSlug, $citySlug, null, $searchService, $seoService);
+        return $this->renderLocationDirectory($request, $stateSlug, $citySlug, null, $searchService, $seoService, $publicCache);
     }
 
     public function cityCategory(
@@ -31,9 +32,10 @@ class LocationController extends Controller
         string $citySlug,
         string $categorySlug,
         BusinessSearchService $searchService,
-        SeoMetadataService $seoService
+        SeoMetadataService $seoService,
+        PublicCacheService $publicCache
     ): View {
-        return $this->renderLocationDirectory($request, $stateSlug, $citySlug, $categorySlug, $searchService, $seoService);
+        return $this->renderLocationDirectory($request, $stateSlug, $citySlug, $categorySlug, $searchService, $seoService, $publicCache);
     }
 
     private function renderLocationDirectory(

@@ -16,21 +16,27 @@
             </div>
             <div class="col-lg-5">
                 <div class="hc-stat-grid" aria-label="HelpConnect directory statistics">
-                    <div class="hc-hero-stat-card">
+                    <a class="hc-hero-stat-card-link" href="{{ route('search') }}" aria-label="Explore businesses">
+                        <div class="hc-hero-stat-card">
                         <div class="hc-stat-icon"><i class="bi bi-buildings-fill" aria-hidden="true"></i></div>
                         <div><strong>{{ number_format(max(100, (int) $stats['businesses'])) }}+</strong><span>Businesses</span></div>
                         <i class="bi bi-arrow-up-right hc-stat-arrow" aria-hidden="true"></i>
-                    </div>
-                    <div class="hc-hero-stat-card">
+                        </div>
+                    </a>
+                    <a class="hc-hero-stat-card-link" href="{{ route('home') }}#popular-categories-heading" aria-label="Explore business categories">
+                        <div class="hc-hero-stat-card">
                         <div class="hc-stat-icon"><i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i></div>
                         <div><strong>{{ number_format(max(20, (int) $stats['categories'])) }}+</strong><span>Categories</span></div>
                         <i class="bi bi-arrow-up-right hc-stat-arrow" aria-hidden="true"></i>
-                    </div>
-                    <div class="hc-hero-stat-card">
+                        </div>
+                    </a>
+                    <a class="hc-hero-stat-card-link" href="{{ route('home') }}#popular-cities-heading" aria-label="Explore cities">
+                        <div class="hc-hero-stat-card">
                         <div class="hc-stat-icon"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></div>
                         <div><strong>{{ number_format(max(36, (int) $stats['cities'])) }}+</strong><span>Cities across India</span></div>
                         <i class="bi bi-arrow-up-right hc-stat-arrow" aria-hidden="true"></i>
-                    </div>
+                        </div>
+                    </a>
                 </div>
             </div>
         </div>
@@ -39,12 +45,16 @@
 </section>
 
 <section class="hc-trust-strip" aria-label="Why use HelpConnect">
-    <div class="container py-3">
-        <div class="row g-3 justify-content-between">
-            <div class="col-6 col-lg-auto"><div class="hc-trust-item"><i class="bi bi-patch-check-fill" aria-hidden="true"></i><span>Verified local listings</span></div></div>
-            <div class="col-6 col-lg-auto"><div class="hc-trust-item"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Built for confident choices</span></div></div>
-            <div class="col-6 col-lg-auto"><div class="hc-trust-item"><i class="bi bi-phone-fill" aria-hidden="true"></i><span>Connect directly</span></div></div>
-            <div class="col-6 col-lg-auto"><div class="hc-trust-item"><i class="bi bi-buildings-fill" aria-hidden="true"></i><span>Made for Indian businesses</span></div></div>
+    <div class="container py-4 py-lg-3">
+        <div class="hc-trust-intro d-none d-lg-flex">
+            <span class="hc-trust-intro-line"></span>
+            <span>Why people choose HelpConnect</span>
+        </div>
+        <div class="row g-2 g-lg-0 hc-trust-grid">
+            <div class="col-6 col-lg-3"><div class="hc-trust-item"><span class="hc-trust-icon"><i class="bi bi-patch-check-fill" aria-hidden="true"></i></span><span><strong>Verified listings</strong><small>Quality you can trust</small></span></div></div>
+            <div class="col-6 col-lg-3"><div class="hc-trust-item"><span class="hc-trust-icon"><i class="bi bi-shield-check" aria-hidden="true"></i></span><span><strong>Confident choices</strong><small>Clear details, no guesswork</small></span></div></div>
+            <div class="col-6 col-lg-3"><div class="hc-trust-item"><span class="hc-trust-icon"><i class="bi bi-phone-fill" aria-hidden="true"></i></span><span><strong>Connect directly</strong><small>Reach businesses faster</small></span></div></div>
+            <div class="col-6 col-lg-3"><div class="hc-trust-item"><span class="hc-trust-icon"><i class="bi bi-buildings-fill" aria-hidden="true"></i></span><span><strong>Made for India</strong><small>Local businesses, everywhere</small></span></div></div>
         </div>
     </div>
 </section>
@@ -95,14 +105,18 @@
     <div class="container">
         <div class="row g-4">
             <div class="col-lg-6">
-                <div class="hc-kicker">Made for your neighborhood</div><h2 id="popular-cities-heading" class="hc-section-title mb-3">Popular Cities in India</h2>
-                <div class="row g-2">
+                <div class="hc-explore-heading">
+                    <span class="hc-explore-heading-icon"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span>
+                    <div><div class="hc-kicker">Made for your neighborhood</div><h2 id="popular-cities-heading" class="hc-section-title mb-0">Popular Cities in India</h2></div>
+                </div>
+                <div class="row g-2 hc-city-grid">
                     @forelse ($popularCities as $city)
                         @if ($city->state)
                             <div class="col-6 col-sm-4">
-                                <a href="{{ route('location.city', ['state' => $city->state->slug, 'city' => $city->slug]) }}" class="d-block border rounded p-2 text-decoration-none text-dark bg-light">
-                                    <div class="fw-semibold small">{{ $city->name }}</div>
-                                    <div class="text-muted" style="font-size: 0.75rem;">{{ $city->published_businesses_count }} businesses</div>
+                                <a href="{{ route('location.city', ['state' => $city->state->slug, 'city' => $city->slug]) }}" class="hc-city-card">
+                                    <span class="hc-city-card-top"><span class="hc-city-dot"></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+                                    <strong>{{ $city->name }}</strong>
+                                    <span>{{ $city->published_businesses_count }} {{ $city->published_businesses_count == 1 ? 'business' : 'businesses' }}</span>
                                 </a>
                             </div>
                         @endif
@@ -113,17 +127,21 @@
             </div>
 
             <div class="col-lg-6">
-                <div class="hc-kicker">Find a helping hand</div><h2 class="hc-section-title mb-3">Popular Services</h2>
-                <div class="list-group shadow-sm">
+                <div class="hc-explore-heading">
+                    <span class="hc-explore-heading-icon hc-explore-heading-icon-accent"><i class="bi bi-stars" aria-hidden="true"></i></span>
+                    <div><div class="hc-kicker">Find a helping hand</div><h2 class="hc-section-title mb-0">Popular Services</h2></div>
+                </div>
+                <div class="hc-services-list">
                     @forelse ($popularServices as $service)
-                        <a href="{{ route('search', ['q' => $service->name]) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                            <div>
-                                <div class="fw-semibold small">{{ $service->name }}</div>
-                                <div class="text-muted" style="font-size: 0.75rem;">
+                        <a href="{{ route('search', ['q' => $service->name]) }}" class="hc-service-item">
+                            <span class="hc-service-icon"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+                            <span class="hc-service-copy">
+                                <strong>{{ $service->name }}</strong>
+                                <small>
                                     {{ $service->business?->name }} &middot; {{ $service->business?->city?->name }}
-                                </div>
-                            </div>
-                            <span class="badge text-bg-primary">{{ $service->formattedPrice() }}</span>
+                                </small>
+                            </span>
+                            <span class="hc-service-price">{{ $service->formattedPrice() }}</span>
                         </a>
                     @empty
                         <div class="hc-empty-state"><i class="bi bi-tools" aria-hidden="true"></i><small>Services will appear here as local providers join.</small></div>

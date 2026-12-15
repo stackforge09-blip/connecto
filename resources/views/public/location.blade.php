@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="bg-white border-bottom py-4">
+<div class="hc-location-hero">
     <div class="container">
-        <nav aria-label="breadcrumb">
+        <nav aria-label="breadcrumb" class="hc-location-breadcrumb">
             <ol class="breadcrumb small mb-2">
                 <li class="breadcrumb-item"><a href="{{ route('home') }}">Home</a></li>
                 <li class="breadcrumb-item"><a href="{{ route('search', ['state' => $state->slug]) }}">{{ $state->name }}</a></li>
@@ -18,13 +18,19 @@
             </ol>
         </nav>
 
-        <h1 class="h2 fw-bold mb-1">
-            {{ $category ? "{$category->name} in {$city->name}" : "Local Businesses in {$city->name}" }}, {{ $state->name }}
-        </h1>
-        <p class="text-muted small mb-0">
-            {{ $businesses->total() }} verified &amp; local {{ Str::plural('listing', $businesses->total()) }}
-            @if ($city->std_code) &middot; STD Code: {{ $city->std_code }} @endif
-        </p>
+        <div class="hc-location-hero-content">
+            <div class="hc-location-mark"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></div>
+            <div>
+                <div class="hc-kicker">Local discovery guide</div>
+                <h1 class="hc-location-title mb-2">
+                    {{ $category ? "{$category->name} in {$city->name}" : "Local Businesses in {$city->name}" }}, {{ $state->name }}
+                </h1>
+                <p class="hc-location-subtitle mb-0">
+                    Explore {{ $businesses->total() }} verified &amp; local {{ Str::plural('listing', $businesses->total()) }} in {{ $city->name }}
+                    @if ($city->std_code) <span>&middot; STD {{ $city->std_code }}</span> @endif
+                </p>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -41,16 +47,24 @@
         </div>
     @endif
 
-    <div class="mb-4 d-flex flex-wrap gap-2">
+    <div class="hc-location-toolbar mb-4">
+        <div class="small fw-bold text-uppercase text-muted">Browse by category</div>
+        <div class="d-flex flex-wrap gap-2 mt-2">
         @foreach ($categories as $cat)
             <a href="{{ route('location.city.category', ['state' => $state->slug, 'city' => $city->slug, 'category' => $cat->slug]) }}"
                class="btn btn-sm {{ $category?->id === $cat->id ? 'btn-primary' : 'btn-outline-secondary' }}">
                 {{ $cat->name }}
             </a>
         @endforeach
+        </div>
     </div>
 
-    <div class="row g-3">
+    <div class="d-flex align-items-end justify-content-between gap-3 mb-3">
+        <div><div class="hc-kicker">Curated local listings</div><h2 class="h4 fw-bold mb-0">Businesses in {{ $city->name }}</h2></div>
+        <span class="small text-muted d-none d-md-inline">{{ $businesses->total() }} results</span>
+    </div>
+
+    <div class="row g-4">
         @forelse ($businesses as $business)
             <div class="col-md-6 col-lg-4">
                 @include('public.partials.business-card', ['business' => $business])

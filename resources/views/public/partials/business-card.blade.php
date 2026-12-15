@@ -2,9 +2,19 @@
     $isPremium = $business->hasValidPaidEntitlement();
     $isVerified = $business->verification_status === \App\Enums\VerificationStatus::Verified;
     $coarseDistance = isset($business->distance_km) ? \App\Support\GeoDistance::formatCoarseDistance((float) $business->distance_km) : null;
+    $listingImagePath = $business->cover_image_path ?: $business->logo_path;
+    $listingImageUrl = $listingImagePath ? \Illuminate\Support\Facades\Storage::url($listingImagePath) : null;
 @endphp
 
-<article class="card h-100 shadow-sm border-0">
+<article class="card h-100 shadow-sm border-0 hc-directory-card">
+    <div class="hc-directory-card-image {{ $listingImageUrl ? '' : 'hc-directory-card-image-fallback' }}">
+        @if ($listingImageUrl)
+            <img src="{{ $listingImageUrl }}" alt="{{ $business->name }}" loading="lazy">
+        @else
+            <i class="bi bi-buildings-fill" aria-hidden="true"></i>
+        @endif
+        <span class="hc-directory-card-image-label"><i class="bi bi-geo-alt-fill me-1" aria-hidden="true"></i>{{ $business->city?->name }}</span>
+    </div>
     <div class="card-body d-flex flex-column">
         <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
             <div>

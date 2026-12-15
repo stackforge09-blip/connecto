@@ -4,7 +4,7 @@
             <label for="hc-location-city" class="visually-hidden">Select City</label>
             <div class="hc-search-field">
                 <i class="bi bi-geo-alt-fill hc-search-field-icon" aria-hidden="true"></i>
-                <select id="hc-location-city" name="city" class="form-select form-select-lg">
+                <select id="hc-location-city" name="city" class="form-select form-select-lg hc-city-select" data-placeholder="All India Cities">
                 <option value="">All India Cities</option>
                 @foreach ($cities ?? collect() as $cityOption)
                     <option value="{{ $cityOption->slug }}" @selected(($filters['city'] ?? request('city')) === $cityOption->slug)>
@@ -67,12 +67,22 @@
 @push('scripts')
 <script>
 (() => {
+    const citySelect = document.getElementById('hc-location-city');
     const input = document.getElementById('hc-search-input');
     const menu = document.getElementById('hc-suggestions-list');
     const nearMeBtn = document.getElementById('hc-near-me-btn');
     const consentInput = document.getElementById('hc-location-consent');
     const latInput = document.getElementById('hc-lat');
     const lngInput = document.getElementById('hc-lng');
+
+    if (citySelect && window.jQuery && jQuery.fn.select2) {
+        jQuery(citySelect).select2({
+            width: '100%',
+            placeholder: citySelect.dataset.placeholder || 'All India Cities',
+            allowClear: true,
+            minimumResultsForSearch: 0,
+        });
+    }
 
     if (input && menu) {
         let timer = null;
