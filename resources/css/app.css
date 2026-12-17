@@ -170,4 +170,5 @@ h1,h2,h3,h4,h5,h6,.navbar-brand,.nav-link,.btn,.hc-kicker,.hc-display { font-fam
 .hc-suggestions-menu { z-index:1050; max-height:360px; overflow-y:auto; }
 @keyframes hc-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
 @media (max-width:767px) { .hc-section { margin-top:3.5rem; margin-bottom:3.5rem; } .hc-cta-panel { padding:2rem; } .hc-hero-proof { gap:.75rem; } .hc-footer-bottom { flex-direction:column; } .hc-stat-grid { padding:.35rem 0; } .hc-stat-grid:after { right:-.5rem; } }
+@media (max-width:991.98px) { .hc-navbar .navbar-toggler,.hc-navbar .navbar-collapse { display:none!important; } }
 @media (prefers-reduced-motion:reduce) { *,*:before,*:after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; } }
