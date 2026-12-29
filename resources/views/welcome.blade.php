@@ -1,218 +1,317 @@
 @extends('layouts.app')
 
 @section('content')
-<section class="hc-hero">
-    <div class="hc-hero-orb hc-hero-orb-one"></div>
-    <div class="hc-hero-orb hc-hero-orb-two"></div>
-    <div class="container hc-hero-content py-5">
-        <div class="row align-items-center g-5">
-            <div class="col-lg-7">
-                <div class="hc-eyebrow mb-3"><span class="hc-eyebrow-dot"></span>India's trusted local network</div>
-                <h1 class="hc-display mb-3">Find the right local business, <span>right when you need it.</span></h1>
-                <p class="lead opacity-90 mb-0">
-                    Search across {{ $stats['cities'] }} cities, {{ $stats['categories'] }} categories, local pincodes, and ₹99/year digital storefronts.
-                </p>
-                <div class="hc-hero-proof mt-4"><span><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Verified listings</span><span><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Across India</span><span><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> Instant discovery</span></div>
-            </div>
-            <div class="col-lg-5">
-                <div class="hc-stat-grid" aria-label="HelpConnect directory statistics">
-                    <a class="hc-hero-stat-card-link" href="{{ route('search') }}" aria-label="Explore businesses">
-                        <div class="hc-hero-stat-card">
-                        <div class="hc-stat-icon"><i class="bi bi-buildings-fill" aria-hidden="true"></i></div>
-                        <div><strong>{{ number_format(max(100, (int) $stats['businesses'])) }}+</strong><span>Businesses</span></div>
-                        <i class="bi bi-arrow-up-right hc-stat-arrow" aria-hidden="true"></i>
-                        </div>
-                    </a>
-                    <a class="hc-hero-stat-card-link" href="{{ route('home') }}#popular-categories-heading" aria-label="Explore business categories">
-                        <div class="hc-hero-stat-card">
-                        <div class="hc-stat-icon"><i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i></div>
-                        <div><strong>{{ number_format(max(20, (int) $stats['categories'])) }}+</strong><span>Categories</span></div>
-                        <i class="bi bi-arrow-up-right hc-stat-arrow" aria-hidden="true"></i>
-                        </div>
-                    </a>
-                    <a class="hc-hero-stat-card-link" href="{{ route('home') }}#popular-cities-heading" aria-label="Explore cities">
-                        <div class="hc-hero-stat-card">
-                        <div class="hc-stat-icon"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></div>
-                        <div><strong>{{ number_format(max(36, (int) $stats['cities'])) }}+</strong><span>Cities across India</span></div>
-                        <i class="bi bi-arrow-up-right hc-stat-arrow" aria-hidden="true"></i>
-                        </div>
-                    </a>
-                </div>
-            </div>
+@php
+    $reels = [
+        ['retail-3', 'food-1', 'beauty-2', 'auto-1', 'retail-4', 'health-1'],
+        ['auth', 'repair-1', 'food-5', 'retail-1', 'education-4', 'food-2'],
+    ];
+@endphp
+<section class="s-hero" id="home-search" aria-labelledby="home-title">
+    <div class="s-wrap s-hero-grid">
+        <div class="s-hero-copy">
+            <h1 id="home-title">
+                <span class="visually-hidden">Find a good local business anywhere in India</span>
+                <span aria-hidden="true">Find a good<br> local business <b>in <em id="hero-city">India</em></b></span>
+            </h1>
+            <p class="s-hero-queries">
+                @foreach (['AC repair' => 'bi-snow', 'Dental clinic' => 'bi-heart-pulse', 'Restaurants' => 'bi-cup-hot', 'Tax filing' => 'bi-receipt'] as $query => $icon)
+                    <a href="{{ route('search', ['q' => $query]) }}"><i class="bi {{ $icon }}" aria-hidden="true"></i> {{ $query }}</a>
+                @endforeach
+            </p>
+            @include('public.partials.home-map')
+            @include('public.partials.search-bar', ['cities' => $popularCities])
         </div>
-        <div class="hc-search-wrap mt-5">@include('public.partials.search-bar', ['cities' => $popularCities])</div>
-    </div>
-</section>
-
-<section class="hc-trust-strip" aria-label="Why use HelpConnect">
-    <div class="container py-4 py-lg-3">
-        <div class="hc-trust-intro d-none d-lg-flex">
-            <span class="hc-trust-intro-line"></span>
-            <span>Why people choose HelpConnect</span>
-        </div>
-        <div class="row g-2 g-lg-0 hc-trust-grid">
-            <div class="col-6 col-lg-3"><div class="hc-trust-item"><span class="hc-trust-icon"><i class="bi bi-patch-check-fill" aria-hidden="true"></i></span><span><strong>Verified listings</strong><small>Quality you can trust</small></span></div></div>
-            <div class="col-6 col-lg-3"><div class="hc-trust-item"><span class="hc-trust-icon"><i class="bi bi-shield-check" aria-hidden="true"></i></span><span><strong>Confident choices</strong><small>Clear details, no guesswork</small></span></div></div>
-            <div class="col-6 col-lg-3"><div class="hc-trust-item"><span class="hc-trust-icon"><i class="bi bi-phone-fill" aria-hidden="true"></i></span><span><strong>Connect directly</strong><small>Reach businesses faster</small></span></div></div>
-            <div class="col-6 col-lg-3"><div class="hc-trust-item"><span class="hc-trust-icon"><i class="bi bi-buildings-fill" aria-hidden="true"></i></span><span><strong>Made for India</strong><small>Local businesses, everywhere</small></span></div></div>
-        </div>
-    </div>
-</section>
-
-<section class="container hc-section" aria-labelledby="popular-categories-heading">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div><div class="hc-kicker">Explore what's nearby</div><h2 id="popular-categories-heading" class="hc-section-title mb-0">Popular Categories</h2></div>
-        <a href="{{ route('search') }}" class="hc-text-link">Browse all <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
-    </div>
-    <div class="row g-3">
-        @forelse ($popularCategories as $category)
-            <div class="col-6 col-md-4 col-lg-3">
-                <a href="{{ route('category.show', $category->slug) }}" class="card h-100 text-decoration-none shadow-sm border-0">
-                    <div class="card-body d-flex align-items-center gap-3">
-                        <div class="hc-category-icon">
-                            <i class="bi {{ $category->icon_class ?: 'bi-shop' }}" aria-hidden="true"></i>
-                        </div>
-                        <div class="hc-card-label">
-                            <div class="fw-semibold text-dark small">{{ $category->name }}</div>
-                            <div class="text-muted" style="font-size: 0.75rem;">{{ $category->published_businesses_count }} listings</div>
-                        </div>
+        <div class="s-reel" id="hero-reel" role="button" tabindex="0" aria-label="Pause the photo gallery" aria-pressed="false" title="Hover to pause or click to toggle the photo gallery">
+            <div class="s-reel-view" aria-hidden="true">
+                @foreach ($reels as $reel)
+                    <div class="s-reel-track">
+                        @foreach ([...$reel, ...$reel] as $photo)
+                            <img src="{{ asset('images/site/'.$photo.'.webp') }}" alt="" decoding="async">
+                        @endforeach
                     </div>
-                </a>
+                @endforeach
             </div>
-        @empty
-            <div class="col-12"><div class="hc-empty-state"><i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i><div class="fw-semibold">Categories are being curated</div><small>Explore the full directory to discover businesses as they join HelpConnect.</small></div></div>
-        @endforelse
+        </div>
     </div>
 </section>
 
-<section class="container hc-section hc-section-tight" aria-labelledby="featured-businesses-heading">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div><div class="hc-kicker">Handpicked for you</div><h2 id="featured-businesses-heading" class="hc-section-title mb-0">Featured Businesses</h2></div>
-        <a href="{{ route('search', ['verified' => 1]) }}" class="hc-text-link">View verified <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
-    </div>
-    <div class="row g-3">
-        @forelse ($featuredBusinesses as $business)
-            <div class="col-md-6 col-lg-4">
-                @include('public.partials.business-card', ['business' => $business])
-            </div>
-        @empty
-            <div class="col-12"><div class="hc-empty-state"><i class="bi bi-stars" aria-hidden="true"></i><div class="fw-semibold">Featured businesses are coming soon</div><small>Verified local businesses will appear here as the directory grows.</small></div></div>
-        @endforelse
-    </div>
-</section>
-
-<section class="hc-explore-band" aria-labelledby="popular-cities-heading">
-    <div class="container">
-        <div class="row g-4">
-            <div class="col-lg-6">
-                <div class="hc-explore-heading">
-                    <span class="hc-explore-heading-icon"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span>
-                    <div><div class="hc-kicker">Made for your neighborhood</div><h2 id="popular-cities-heading" class="hc-section-title mb-0">Popular Cities in India</h2></div>
-                </div>
-                <div class="row g-2 hc-city-grid">
-                    @forelse ($popularCities as $city)
-                        @if ($city->state)
-                            <div class="col-6 col-sm-4">
-                                <a href="{{ route('location.city', ['state' => $city->state->slug, 'city' => $city->slug]) }}" class="hc-city-card">
-                                    <span class="hc-city-card-top"><span class="hc-city-dot"></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
-                                    <strong>{{ $city->name }}</strong>
-                                    <span>{{ $city->published_businesses_count }} {{ $city->published_businesses_count == 1 ? 'business' : 'businesses' }}</span>
-                                </a>
-                            </div>
+<section class="s-section" aria-labelledby="popular-categories-heading">
+    <div class="s-wrap">
+        <div class="s-head">
+            <h2 id="popular-categories-heading">Popular Categories</h2>
+            <p>{{ number_format($stats['businesses']) }} {{ Str::plural('business', $stats['businesses']) }} in {{ number_format($stats['categories']) }} categories</p>
+        </div>
+        <div class="s-cats">
+            @forelse ($popularCategories as $category)
+                @php $photo = \App\Support\ListingPhoto::stock($category->icon_class); @endphp
+                <a class="s-cat" href="{{ route('category.show', $category->slug) }}">
+                    <span class="s-photo">
+                        @if ($photo)
+                            <img src="{{ $photo }}" alt="" loading="lazy" decoding="async">
+                        @else
+                            <i class="bi {{ $category->icon_class ?: 'bi-shop' }}" aria-hidden="true"></i>
                         @endif
-                    @empty
-                        <div class="col-12"><div class="hc-empty-state py-4"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><small>Popular city guides are coming soon.</small></div></div>
-                    @endforelse
-                </div>
-            </div>
-
-            <div class="col-lg-6">
-                <div class="hc-explore-heading">
-                    <span class="hc-explore-heading-icon hc-explore-heading-icon-accent"><i class="bi bi-stars" aria-hidden="true"></i></span>
-                    <div><div class="hc-kicker">Find a helping hand</div><h2 class="hc-section-title mb-0">Popular Services</h2></div>
-                </div>
-                <div class="hc-services-list">
-                    @forelse ($popularServices as $service)
-                        <a href="{{ route('search', ['q' => $service->name]) }}" class="hc-service-item">
-                            <span class="hc-service-icon"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
-                            <span class="hc-service-copy">
-                                <strong>{{ $service->name }}</strong>
-                                <small>
-                                    {{ $service->business?->name }} &middot; {{ $service->business?->city?->name }}
-                                </small>
-                            </span>
-                            <span class="hc-service-price">{{ $service->formattedPrice() }}</span>
-                        </a>
-                    @empty
-                        <div class="hc-empty-state"><i class="bi bi-tools" aria-hidden="true"></i><small>Services will appear here as local providers join.</small></div>
-                    @endforelse
-                </div>
-            </div>
+                    </span>
+                    <strong>{{ $category->name }}</strong>
+                    <small>{{ number_format($category->published_businesses_count) }} {{ Str::plural('listing', $category->published_businesses_count) }}</small>
+                </a>
+            @empty
+                <p class="s-empty">Categories will appear as the directory grows.</p>
+            @endforelse
         </div>
     </div>
 </section>
 
-<section class="container hc-section" aria-labelledby="premium-listings-heading">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+<section class="s-section" aria-labelledby="featured-businesses-heading">
+    <div class="s-wrap">
+        <div class="s-head">
+            <h2 id="featured-businesses-heading">Featured Businesses</h2>
+            <a href="{{ route('search') }}">See all businesses</a>
+        </div>
+        <div class="s-cards s-cards-rail">
+            @forelse ($featuredBusinesses as $business)
+                @include('public.partials.business-card', ['business' => $business])
+            @empty
+                <p class="s-empty">Featured businesses will appear here as the directory grows.</p>
+            @endforelse
+        </div>
+    </div>
+</section>
+
+@php $spotlight = $premiumBusinesses->first(); @endphp
+<section class="s-section s-wash" aria-labelledby="premium-listings-heading">
+    <div class="s-wrap">
+        <div class="s-head">
+            <h2 id="premium-listings-heading">Premium Business Listings</h2>
+            <a href="{{ route('search', ['premium' => 1]) }}">See all premium</a>
+        </div>
+        @if ($spotlight)
+            <div class="s-premium">
+                <a class="s-spotlight" href="{{ route('business.public.show', $spotlight->slug) }}">
+                    <span class="s-photo">@include('public.partials.listing-photo', ['business' => $spotlight])</span>
+                    <span class="s-spotlight-copy">
+                        <strong>{{ $spotlight->name }}</strong>
+                        @if ($spotlight->tagline)<span>{{ $spotlight->tagline }}</span>@endif
+                    </span>
+                </a>
+                @if ($premiumBusinesses->count() > 1)
+                    <ul class="s-rows">
+                        @foreach ($premiumBusinesses->slice(1) as $business)
+                            <li>
+                                <a href="{{ route('business.public.show', $business->slug) }}">
+                                    <span class="s-photo s-thumb">@include('public.partials.listing-photo', ['business' => $business])</span>
+                                    <span><strong>{{ $business->name }}</strong><small>{{ $business->primaryCategory?->name }}, {{ $business->city?->name }}</small></span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        @else
+            <p class="s-empty">Premium listings will appear here when storefronts are published.</p>
+        @endif
+    </div>
+</section>
+
+@if ($needs->isNotEmpty())
+    @include('public.partials.home-needs')
+@endif
+
+<section class="s-section" aria-labelledby="popular-cities-heading">
+    <div class="s-wrap s-cities">
+        <div class="s-photo s-cities-photo">
+            <img src="{{ asset('images/home/city.webp') }}" alt="" loading="lazy" decoding="async">
+        </div>
         <div>
-            <div class="hc-kicker">Stand out from the crowd</div><h2 id="premium-listings-heading" class="hc-section-title mb-0">Premium Business Listings</h2>
-            <p class="text-muted small mb-0">Verified ₹99/year storefronts with catalogs, digital business cards, UPI, and QR codes.</p>
-        </div>
-        <a href="{{ route('search', ['premium' => 1]) }}" class="hc-text-link">View premium <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
-    </div>
-    <div class="row g-3">
-        @forelse ($premiumBusinesses as $business)
-            <div class="col-md-6 col-lg-4">
-                @include('public.partials.business-card', ['business' => $business])
-            </div>
-        @empty
-            <div class="col-12"><div class="hc-empty-state"><i class="bi bi-gem" aria-hidden="true"></i><div class="fw-semibold">Premium storefronts are launching soon</div><small>Be among the first businesses to claim a richer digital presence.</small></div></div>
-        @endforelse
-    </div>
-</section>
-
-<section class="container hc-section hc-section-tight" aria-labelledby="recent-businesses-heading">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div><div class="hc-kicker">Fresh on HelpConnect</div><h2 id="recent-businesses-heading" class="hc-section-title mb-0">Recently Added Businesses</h2></div>
-        <a href="{{ route('search', ['sort' => 'newest']) }}" class="hc-text-link">See latest <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
-    </div>
-    <div class="row g-3">
-        @forelse ($recentBusinesses as $business)
-            <div class="col-md-6 col-lg-4">
-                @include('public.partials.business-card', ['business' => $business])
-            </div>
-        @empty
-            <div class="col-12"><div class="hc-empty-state"><i class="bi bi-clock-history" aria-hidden="true"></i><div class="fw-semibold">New businesses will appear here</div><small>Check back soon for the latest additions to the directory.</small></div></div>
-        @endforelse
-    </div>
-</section>
-
-<section class="container hc-section hc-section-tight" aria-labelledby="how-helpconnect-works">
-    <div class="text-center mb-4">
-        <div class="hc-kicker">Simple by design</div>
-        <h2 id="how-helpconnect-works" class="hc-section-title mb-2">Everything you need to find local, faster</h2>
-        <p class="text-muted mb-0">A more confident way to discover, compare, and connect with businesses around you.</p>
-    </div>
-    <div class="row g-3">
-        <div class="col-md-4"><div class="hc-how-card"><div class="hc-how-number">01</div><h3>Search with purpose</h3><p>Find businesses by category, service, city, or PIN code in seconds.</p></div></div>
-        <div class="col-md-4"><div class="hc-how-card"><div class="hc-how-number">02</div><h3>Choose with confidence</h3><p>Use verified profiles, ratings, services, and location details to compare.</p></div></div>
-        <div class="col-md-4"><div class="hc-how-card"><div class="hc-how-number">03</div><h3>Connect directly</h3><p>Reach the right local business without unnecessary middlemen or noise.</p></div></div>
-    </div>
-</section>
-
-<section class="container hc-section hc-section-bottom">
-    <div class="hc-cta-panel">
-        <div class="card-body p-4 p-md-5 d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
-            <div>
-                <h2 class="h3 fw-bold mb-1">Grow Your Local Business on {{ config('helpconnect.platform.name') }}</h2>
-                <p class="mb-0 text-light opacity-75">
-                    Start with a Free Listing (₹0) or unlock your Microsite, Product &amp; Service Catalog, UPI &amp; QR Code at ₹99/year.
-                </p>
-            </div>
-            <div class="d-flex gap-2 flex-shrink-0">
-                <a href="{{ route('register') }}" class="btn hc-btn-accent btn-lg">Register Your Business <i class="bi bi-arrow-up-right ms-1" aria-hidden="true"></i></a>
-            </div>
+            <h2 id="popular-cities-heading">Popular Cities in India</h2>
+            <ul class="s-city-list">
+                @forelse ($popularCities->filter(fn ($city) => $city->state && $city->published_businesses_count > 0) as $city)
+                    <li>
+                        <a href="{{ route('location.city', ['state' => $city->state->slug, 'city' => $city->slug]) }}">
+                            {{ $city->name }} <small>{{ number_format($city->published_businesses_count) }}<span class="visually-hidden"> {{ Str::plural('business', $city->published_businesses_count) }}</span></small>
+                        </a>
+                    </li>
+                @empty
+                    <li class="s-empty">City guides will appear here as the directory grows.</li>
+                @endforelse
+            </ul>
         </div>
     </div>
 </section>
+
+<section class="s-section s-discovery-section" aria-label="Popular services and new businesses">
+    <div class="s-wrap s-split s-discovery-grid">
+        <div class="s-discovery-panel">
+            <header class="s-discovery-heading">
+                <div><p class="s-discovery-kicker">Popular near you</p><h2 id="popular-services-heading">Services people are looking for</h2></div>
+                <a href="{{ route('search') }}" aria-label="Browse all services"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+            </header>
+            <ul class="s-lines">
+                @forelse ($popularServices as $service)
+                    <li>
+                        <a href="{{ route('search', ['q' => $service->name]) }}">
+                            <span><strong>{{ $service->name }}</strong><small>{{ $service->business?->name }}</small></span>
+                            <span class="s-price">{{ $service->formattedPrice() }}</span>
+                        </a>
+                    </li>
+                @empty
+                    <li class="s-empty">Services will appear here as local providers join.</li>
+                @endforelse
+            </ul>
+        </div>
+        <div class="s-discovery-panel">
+            <header class="s-discovery-heading">
+                <div><p class="s-discovery-kicker">Fresh finds</p><h2 id="recent-businesses-heading">New businesses to discover</h2></div>
+                <a href="{{ route('search', ['sort' => 'newest']) }}" aria-label="Browse recently added businesses"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+            </header>
+            <ul class="s-rows">
+                @forelse ($recentBusinesses as $business)
+                    <li>
+                        <a href="{{ route('business.public.show', $business->slug) }}">
+                            <span class="s-photo s-thumb">@include('public.partials.listing-photo', ['business' => $business])</span>
+                            <span><strong>{{ $business->name }}</strong><small>{{ $business->primaryCategory?->name }}, {{ $business->city?->name }}</small></span>
+                        </a>
+                    </li>
+                @empty
+                    <li class="s-empty">Recently added businesses will appear here.</li>
+                @endforelse
+            </ul>
+        </div>
+    </div>
+</section>
+
+@if ($needs->isNotEmpty())
+    @include('public.partials.home-steps')
+@endif
+
+@if (auth()->guest() || auth()->user()->isBusinessOwner())
+    <section class="s-section" aria-labelledby="home-business-cta">
+        <div class="s-wrap">
+            <div class="s-owner">
+                <img src="{{ asset('images/site/owner.webp') }}" width="960" height="720" alt="Shoppers choosing fabric in a textile shop in Jaipur" loading="lazy" decoding="async">
+                <div>
+                    <h2 id="home-business-cta">Do you run a local business?</h2>
+                    <p>Put your services, prices and phone number where nearby customers are already looking.</p>
+                    <a class="s-btn" href="{{ auth()->check() ? route('business.onboarding.start') : route('register') }}">Register Your Business</a>
+                </div>
+            </div>
+        </div>
+    </section>
+@endif
 @endsection
+
+@push('scripts')
+<script>
+(() => {
+    // The phone plays the three steps once when it scrolls into view. Choosing a step takes over.
+    const root = document.getElementById('home-steps');
+    if (!root) return;
+    const screens = [...root.querySelectorAll('.s-screen')];
+    const steps = [...root.querySelectorAll('.s-step-list button')];
+    const timers = [];
+    const show = (index) => {
+        screens.forEach((screen, i) => screen.classList.toggle('is-on', i === index));
+        steps.forEach((step, i) => step.setAttribute('aria-pressed', i === index));
+    };
+    steps.forEach((step, index) => step.addEventListener('click', () => {
+        timers.forEach(clearTimeout);
+        seen.disconnect();
+        show(index);
+    }));
+    const seen = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        seen.disconnect();
+        root.classList.add('is-playing');
+        timers.push(setTimeout(show, 2600, 1), setTimeout(show, 5200, 2));
+    }, { threshold: .5 });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) seen.observe(root.querySelector('.s-phone'));
+})();
+(() => {
+    // "What's on your list today?" tabs: click, or arrow keys.
+    const tabs = [...document.querySelectorAll('#home-needs [role="tab"]')];
+    const select = (tab) => tabs.forEach((item) => {
+        const on = item === tab;
+        item.setAttribute('aria-selected', on);
+        item.tabIndex = on ? 0 : -1;
+        document.getElementById(item.getAttribute('aria-controls')).hidden = !on;
+    });
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => select(tab));
+        tab.addEventListener('keydown', (event) => {
+            const last = tabs.length - 1;
+            const next = { ArrowDown: index + 1, ArrowRight: index + 1, ArrowUp: index - 1, ArrowLeft: index - 1, Home: 0, End: last }[event.key];
+            if (next === undefined) return;
+            event.preventDefault();
+            const target = tabs[next > last ? 0 : next < 0 ? last : next];
+            select(target);
+            target.focus();
+        });
+    });
+})();
+(() => {
+    const reel = document.getElementById('hero-reel');
+    const toggleReel = () => {
+        const paused = reel.classList.toggle('is-click-paused');
+        reel.setAttribute('aria-pressed', String(paused));
+        reel.setAttribute('aria-label', paused ? 'Play the photo gallery' : 'Pause the photo gallery');
+    };
+    reel.addEventListener('click', toggleReel);
+    reel.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        toggleReel();
+    });
+
+    // The headline and map travel from city to city until the visitor picks one.
+    const pins = [...document.querySelectorAll('.s-pin')];
+    const name = document.getElementById('hero-city');
+    const route = document.getElementById('hero-route');
+    const map = document.getElementById('hero-map');
+    const select = document.getElementById('hc-location-city');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current = null;
+    let picked = false;
+    const show = (pin) => {
+        if (pin === current) return;
+        if (current && pin) {
+            const [x1, y1, x2, y2] = [current.dataset.x, current.dataset.y, pin.dataset.x, pin.dataset.y].map(Number);
+            const lift = Math.hypot(x2 - x1, y2 - y1) * .35;
+            route.setAttribute('d', `M${x1} ${y1} Q${(x1 + x2) / 2 + lift * .5} ${(y1 + y2) / 2 - lift} ${x2} ${y2}`);
+            if (!still) route.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 900, easing: 'ease-in-out' });
+        } else {
+            route.removeAttribute('d');
+        }
+        current?.classList.remove('is-active');
+        pin?.classList.add('is-active');
+        current = pin;
+        name.textContent = pin ? pin.dataset.name : 'India';
+        if (!still) name.animate([{ opacity: 0, translate: '0 .35em' }, { opacity: 1, translate: '0 0' }], { duration: 450, easing: 'ease-out' });
+    };
+    const pick = (slug) => {
+        const pin = pins.find((item) => item.dataset.city === slug) ?? null;
+        picked = Boolean(slug);
+        pins.forEach((item) => item.setAttribute('aria-pressed', String(item === pin)));
+        show(pin);
+        if (slug && !pin) name.textContent = select.selectedOptions[0].text.trim();
+    };
+    pins.forEach((pin) => pin.addEventListener('click', () => {
+        select.value = pin.getAttribute('aria-pressed') === 'true' ? '' : pin.dataset.city;
+        if (window.jQuery) jQuery(select).trigger('change');
+        else pick(select.value);
+    }));
+    if (window.jQuery) jQuery(select).on('change', () => pick(select.value));
+    else select.addEventListener('change', () => pick(select.value));
+    if (select.value) pick(select.value);
+    if (!still && pins.length > 1) {
+        let step = 0;
+        const tour = () => {
+            if (picked || document.hidden || reel.classList.contains('is-click-paused') || reel.matches(':hover, :focus-within') || map.matches(':hover, :focus-within')) return;
+            show(pins[step++ % pins.length]);
+        };
+        setTimeout(tour, 900);
+        setInterval(tour, 3000);
+    }
+})();
+</script>
+@endpush

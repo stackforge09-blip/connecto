@@ -27,6 +27,7 @@ use App\Services\PublicCacheService;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -42,22 +43,27 @@ class AppServiceProvider extends ServiceProvider
      * Bootstrap any application services.
      */
     public function boot(): void
-    {
-        Paginator::useBootstrapFive();
-
-        Password::defaults(function () {
-            return Password::min(8)
-                ->letters()
-                ->mixedCase()
-                ->numbers()
-                ->symbols();
-        });
-
-        $this->registerPolicies();
-        $this->registerGates();
-        $this->registerRateLimiters();
-        $this->registerPublicCacheInvalidation();
+   {
+    // Fix CSS and JS loading through ngrok HTTPS
+    if (request()->server('HTTP_X_FORWARDED_PROTO') === 'https') {
+        URL::forceScheme('https');
     }
+
+    Paginator::useBootstrapFive();
+
+    Password::defaults(function () {
+        return Password::min(8)
+            ->letters()
+            ->mixedCase()
+            ->numbers()
+            ->symbols();
+    });
+
+    $this->registerPolicies();
+    $this->registerGates();
+    $this->registerRateLimiters();
+    $this->registerPublicCacheInvalidation();
+}
 
     private function registerPublicCacheInvalidation(): void
     {

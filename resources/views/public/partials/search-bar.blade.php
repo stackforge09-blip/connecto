@@ -1,66 +1,42 @@
-<form method="GET" action="{{ route('search') }}" class="hc-search-form bg-white text-dark p-3 rounded-3 shadow" role="search" aria-label="Search local businesses">
-    <div class="row g-2 align-items-stretch">
-        <div class="col-12 col-md-4">
-            <label for="hc-location-city" class="visually-hidden">Select City</label>
-            <div class="hc-search-field">
-                <i class="bi bi-geo-alt-fill hc-search-field-icon" aria-hidden="true"></i>
-                <select id="hc-location-city" name="city" class="form-select form-select-lg hc-city-select" data-placeholder="All India Cities">
-                <option value="">All India Cities</option>
+<form id="directory-search" method="GET" action="{{ route('search') }}" class="s-search" role="search" aria-label="Search local businesses">
+    <div class="s-search-row">
+        <div class="s-search-field hc-search-field">
+            <label for="hc-location-city">Where</label>
+            <select id="hc-location-city" name="city" class="form-select hc-city-select" data-placeholder="All of India">
+                <option value="">All of India</option>
                 @foreach ($cities ?? collect() as $cityOption)
                     <option value="{{ $cityOption->slug }}" @selected(($filters['city'] ?? request('city')) === $cityOption->slug)>
                         {{ $cityOption->name }}
                     </option>
                 @endforeach
-                </select>
-            </div>
+            </select>
         </div>
 
-        <div class="col-12 col-md-5 position-relative">
-            <label for="hc-search-input" class="visually-hidden">Search businesses, categories, services, or pincodes</label>
-            <div class="hc-search-field">
-                <i class="bi bi-search hc-search-field-icon" aria-hidden="true"></i>
-                <input
+        <div class="s-search-field s-search-what">
+            <label for="hc-search-input">What</label>
+            <input
                 type="search"
                 id="hc-search-input"
                 name="q"
                 value="{{ $filters['q'] ?? request('q') }}"
-                class="form-control form-control-lg"
-                placeholder="Search businesses, services, categories, or 6-digit PIN..."
+                placeholder="{{ $searchPlaceholder ?? 'Business, service or PIN code' }}"
                 autocomplete="off"
                 aria-autocomplete="list"
                 aria-controls="hc-suggestions-list"
-                >
-            </div>
-            <div id="hc-suggestions-list" class="list-group position-absolute w-100 shadow hc-suggestions-menu d-none mt-1" role="listbox"></div>
+            >
+            <div id="hc-suggestions-list" class="list-group shadow hc-suggestions-menu d-none" role="listbox"></div>
         </div>
 
-        <div class="col-12 col-md-3 d-grid">
-            <button type="submit" class="btn btn-warning btn-lg fw-semibold hc-search-submit">
-                Search <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
-            </button>
-        </div>
+        <button type="submit" class="s-btn s-search-submit"><i class="bi bi-search" aria-hidden="true"></i> Search</button>
     </div>
 
-    <div class="hc-search-options d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 pt-2 border-top small">
-        <div class="d-flex flex-wrap align-items-center gap-3">
-            <div class="form-check form-check-inline mb-0">
-                <input class="form-check-input" type="checkbox" id="hc-verified-filter" name="verified" value="1" @checked(! empty($filters['verified']))>
-                <label class="form-check-label" for="hc-verified-filter">Verified only</label>
-            </div>
-            <div class="form-check form-check-inline mb-0">
-                <input class="form-check-input" type="checkbox" id="hc-premium-filter" name="premium" value="1" @checked(! empty($filters['premium']))>
-                <label class="form-check-label" for="hc-premium-filter">Premium listings</label>
-            </div>
-        </div>
-
-        <div>
-            <input type="hidden" name="location_consent" id="hc-location-consent" value="{{ ! empty($filters['location_consent']) ? '1' : '0' }}">
-            <input type="hidden" name="lat" id="hc-lat" value="">
-            <input type="hidden" name="lng" id="hc-lng" value="">
-            <button type="button" id="hc-near-me-btn" class="btn btn-link btn-sm text-decoration-none p-0">
-                <i class="bi bi-crosshair me-1" aria-hidden="true"></i>Use my location (with consent)
-            </button>
-        </div>
+    <div class="s-search-options">
+        <label class="s-check"><input type="checkbox" id="hc-verified-filter" name="verified" value="1" @checked(! empty($filters['verified']))> Verified only</label>
+        <label class="s-check"><input type="checkbox" id="hc-premium-filter" name="premium" value="1" @checked(! empty($filters['premium']))> Premium only</label>
+        <input type="hidden" name="location_consent" id="hc-location-consent" value="{{ ! empty($filters['location_consent']) ? '1' : '0' }}">
+        <input type="hidden" name="lat" id="hc-lat" value="">
+        <input type="hidden" name="lng" id="hc-lng" value="">
+        <button type="button" id="hc-near-me-btn" class="s-link"><i class="bi bi-crosshair" aria-hidden="true"></i> Use my location</button>
     </div>
 </form>
 
@@ -78,7 +54,7 @@
     if (citySelect && window.jQuery && jQuery.fn.select2) {
         jQuery(citySelect).select2({
             width: '100%',
-            placeholder: citySelect.dataset.placeholder || 'All India Cities',
+            placeholder: citySelect.dataset.placeholder || 'All of India',
             allowClear: true,
             minimumResultsForSearch: 0,
         });
@@ -156,11 +132,11 @@
             }, 250);
         });
 
-        document.addEventListener('click', (event) => {
+        ['click', 'focusin'].forEach((type) => document.addEventListener(type, (event) => {
             if (!input.contains(event.target) && !menu.contains(event.target)) {
                 hideMenu();
             }
-        });
+        }));
     }
 
     if (nearMeBtn && navigator.geolocation) {
@@ -170,13 +146,13 @@
                     consentInput.value = '1';
                     latInput.value = position.coords.latitude.toFixed(6);
                     lngInput.value = position.coords.longitude.toFixed(6);
-                    nearMeBtn.innerHTML = '<i class="bi bi-check-circle-fill text-success me-1"></i>Location consent granted';
+                    nearMeBtn.innerHTML = '<i class="bi bi-check-circle-fill "></i> Using your location';
                 },
                 () => {
                     consentInput.value = '0';
                     latInput.value = '';
                     lngInput.value = '';
-                    nearMeBtn.textContent = 'Location access declined';
+                    nearMeBtn.textContent = 'Location access was declined';
                 }
             );
         });

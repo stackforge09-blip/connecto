@@ -72,3 +72,11 @@ test('foreign key constraints are registered in mysql information schema', funct
 
     expect($fkCount)->toBeGreaterThanOrEqual(25);
 });
+
+test('every migration can be rolled back and re-run repeatedly', function () {
+    // The second pass catches rollbacks that leave something behind.
+    $this->artisan('migrate:refresh')->assertSuccessful();
+    $this->artisan('migrate:refresh')->assertSuccessful();
+
+    expect(Schema::hasIndex('businesses', 'idx_businesses_locality_status'))->toBeTrue();
+});

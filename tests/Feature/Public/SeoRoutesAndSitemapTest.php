@@ -25,7 +25,7 @@ test('seo city, city-category, and business detail pages render canonical tags a
         ->assertSee('Dakshin Spice Kitchen')
         ->assertSee('Corporate Tiffin Catering')
         ->assertSee('Filter Coffee Powder 500g')
-        ->assertSee('dakshin-spice-kitchen@okicici');
+        ->assertSee('dakshinspicekitchen@okicici');
 
     // Reserved auth/admin/account routes are never shadowed by /{state}/{city}
     $this->get('/login')->assertStatus(200)->assertSee('Welcome back');

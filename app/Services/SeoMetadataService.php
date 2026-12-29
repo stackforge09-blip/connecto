@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Business;
 use App\Models\Category;
 use App\Models\City;
+use App\Models\PlatformSetting;
 use App\Models\State;
 
 class SeoMetadataService
@@ -14,7 +15,7 @@ class SeoMetadataService
      */
     public function forHome(): array
     {
-        $siteName = (string) config('helpconnect.platform.name', 'HelpConnect');
+        $siteName = (string) PlatformSetting::getValue('platform.name', config('helpconnect.platform.name', 'HelpConnect'));
         $canonical = route('home');
 
         return [
@@ -41,7 +42,7 @@ class SeoMetadataService
      */
     public function forSearch(array $filters, int $totalResults): array
     {
-        $siteName = (string) config('helpconnect.platform.name', 'HelpConnect');
+        $siteName = (string) PlatformSetting::getValue('platform.name', config('helpconnect.platform.name', 'HelpConnect'));
         $parts = [];
 
         if (! empty($filters['q'])) {
@@ -83,7 +84,7 @@ class SeoMetadataService
      */
     public function forCategory(Category $category): array
     {
-        $siteName = (string) config('helpconnect.platform.name', 'HelpConnect');
+        $siteName = (string) PlatformSetting::getValue('platform.name', config('helpconnect.platform.name', 'HelpConnect'));
         $canonical = route('category.show', $category->slug);
 
         return [
@@ -105,7 +106,7 @@ class SeoMetadataService
      */
     public function forCity(State $state, City $city, ?Category $category = null): array
     {
-        $siteName = (string) config('helpconnect.platform.name', 'HelpConnect');
+        $siteName = (string) PlatformSetting::getValue('platform.name', config('helpconnect.platform.name', 'HelpConnect'));
 
         if ($category) {
             $canonical = route('location.city.category', [
@@ -143,7 +144,7 @@ class SeoMetadataService
      */
     public function forBusiness(Business $business): array
     {
-        $siteName = (string) config('helpconnect.platform.name', 'HelpConnect');
+        $siteName = (string) PlatformSetting::getValue('platform.name', config('helpconnect.platform.name', 'HelpConnect'));
         $canonical = route('business.public.show', $business->slug);
         $cityName = $business->city?->name ?? 'India';
         $stateName = $business->state?->name ?? '';

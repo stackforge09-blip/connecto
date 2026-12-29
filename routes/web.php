@@ -129,6 +129,9 @@ Route::prefix('business')
             Route::middleware('premium')->group(function () {
                 Route::get('/listings/{business}/microsite', [\App\Http\Controllers\Business\MicrositeController::class, 'index'])->name('microsite.index');
                 Route::patch('/listings/{business}/microsite/settings', [\App\Http\Controllers\Business\MicrositeController::class, 'updateSettings'])->name('microsite.settings');
+                Route::patch('/listings/{business}/microsite/extras', [\App\Http\Controllers\Business\MicrositeController::class, 'updateExtras'])->name('microsite.extras');
+                Route::post('/listings/{business}/microsite/photos', [\App\Http\Controllers\Business\MicrositeController::class, 'storePhotos'])->name('microsite.photos.store');
+                Route::delete('/listings/{business}/microsite/photos/{photo}', [\App\Http\Controllers\Business\MicrositeController::class, 'destroyPhoto'])->name('microsite.photos.destroy');
                 Route::post('/listings/{business}/microsite/services', [\App\Http\Controllers\Business\MicrositeController::class, 'storeService'])->name('microsite.services.store');
                 Route::patch('/listings/{business}/microsite/services/{service}', [\App\Http\Controllers\Business\MicrositeController::class, 'updateService'])->name('microsite.services.update');
                 Route::delete('/listings/{business}/microsite/services/{service}', [\App\Http\Controllers\Business\MicrositeController::class, 'destroyService'])->name('microsite.services.destroy');
@@ -158,6 +161,8 @@ Route::prefix('admin')
     ->middleware(['auth', 'account.active', 'verified', 'super_admin'])
     ->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/settings', [\App\Http\Controllers\Admin\SiteSettingsController::class, 'edit'])->name('settings');
+        Route::patch('/settings', [\App\Http\Controllers\Admin\SiteSettingsController::class, 'update'])->name('settings.update');
         Route::get('/inquiries', [InquiryController::class, 'index'])->name('inquiries');
         Route::get('/businesses', [AdminBusinessController::class, 'index'])->name('businesses.index');
         Route::get('/businesses/create', [AdminBusinessController::class, 'create'])->name('businesses.create');

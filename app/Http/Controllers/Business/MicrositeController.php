@@ -8,9 +8,12 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Service;
 use App\Services\MicrositeMediaService;
+use App\Support\MicrositeExtras;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class MicrositeController extends Controller
@@ -19,7 +22,12 @@ class MicrositeController extends Controller
 
     public function index(Business $business): View
     {
-        return view('business.microsite.index', ['business' => $business->load(['services', 'products', 'primaryCategory'])]);
+        return view('business.microsite.index', [
+            'business' => $business->load(['services', 'products', 'primaryCategory']),
+            'extras' => MicrositeExtras::for($business),
+            // The saved offer, even when it has ended, so the owner can bring it back.
+            'offer' => $business->microsite_settings['offer'] ?? [],
+        ]);
     }
 
     public function updateSettings(Request $request, Business $business): RedirectResponse
@@ -33,6 +41,68 @@ class MicrositeController extends Controller
         }
         $business->forceFill($data)->save();
         return back()->with('status', 'Premium microsite settings updated.');
+    }
+
+    public function updateExtras(Request $request, Business $business): RedirectResponse
+    {
+        $data = $request->validate([
+            'theme' => ['required', Rule::in(array_keys(MicrositeExtras::THEMES))],
+            'offer_title' => ['nullable', 'required_with:offer_details,offer_ends_on', 'string', 'max:80'],
+            'offer_details' => ['nullable', 'string', 'max:200'],
+            'offer_ends_on' => ['nullable', 'date_format:Y-m-d'],
+            'highlights' => ['nullable', 'array', 'max:'.MicrositeExtras::MAX_HIGHLIGHTS],
+            'highlights.*' => ['nullable', 'string', 'max:80'],
+            'faqs' => ['nullable', 'array', 'max:'.MicrositeExtras::MAX_FAQS],
+            'faqs.*.question' => ['nullable', 'required_with:faqs.*.answer', 'string', 'max:150'],
+            'faqs.*.answer' => ['nullable', 'required_with:faqs.*.question', 'string', 'max:600'],
+            'socials' => ['nullable', 'array:'.implode(',', array_keys(MicrositeExtras::SOCIALS))],
+            'socials.*' => ['nullable', 'url:https', 'max:255'],
+        ], [
+            'offer_title.required_with' => 'Give your offer a title.',
+            'faqs.*.question.required_with' => 'Every answer needs a question.',
+            'faqs.*.answer.required_with' => 'Every question needs an answer.',
+            'socials.*.url' => 'Social links must start with https://',
+        ]);
+
+        $this->saveSettings($business, [
+            'theme' => $data['theme'],
+            'offer' => empty($data['offer_title']) ? null : ['title' => $data['offer_title'], 'details' => $data['offer_details'] ?? null, 'ends_on' => $data['offer_ends_on'] ?? null],
+            'highlights' => array_values(array_filter($data['highlights'] ?? [])),
+            'faqs' => array_values(array_filter($data['faqs'] ?? [], fn (array $faq) => ! empty($faq['question']))),
+            'socials' => array_filter($data['socials'] ?? []),
+        ]);
+
+        return back()->with('status', 'Your page has been updated.');
+    }
+
+    public function storePhotos(Request $request, Business $business): RedirectResponse
+    {
+        $current = $business->microsite_settings['photos'] ?? [];
+        $request->validate([
+            'photos' => ['required', 'array', 'max:'.(MicrositeExtras::MAX_PHOTOS - count($current))],
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'dimensions:min_width=200,min_height=200', 'max:4096'],
+        ], ['photos.max' => 'You can have up to '.MicrositeExtras::MAX_PHOTOS.' photos. Remove one to add another.']);
+
+        $added = array_map(fn ($file) => $file->store('businesses/'.$business->id.'/gallery', 'public'), array_values($request->file('photos')));
+        $this->saveSettings($business, ['photos' => [...$current, ...$added]]);
+
+        return back()->with('status', 'Photos added to your page.');
+    }
+
+    public function destroyPhoto(Business $business, string $photo): RedirectResponse
+    {
+        $photos = $business->microsite_settings['photos'] ?? [];
+        $path = collect($photos)->first(fn (string $path) => basename($path) === $photo);
+        abort_unless($path, 404);
+        $this->saveSettings($business, ['photos' => array_values(array_diff($photos, [$path]))]);
+        Storage::disk('public')->delete($path);
+
+        return back()->with('status', 'Photo removed.');
+    }
+
+    private function saveSettings(Business $business, array $changes): void
+    {
+        $business->forceFill(['microsite_settings' => array_merge($business->microsite_settings ?? [], $changes)])->save();
     }
 
     public function storeService(Request $request, Business $business, MicrositeMediaService $media): RedirectResponse

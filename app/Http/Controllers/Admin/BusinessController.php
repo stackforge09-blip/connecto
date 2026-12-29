@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\StoreBusinessRequest;
 use App\Models\AuditLog;
 use App\Models\Business;
 use App\Models\ModerationCase;
+use App\Models\Role;
 use App\Models\Category;
 use App\Models\City;
 use App\Models\State;
@@ -28,7 +29,7 @@ class BusinessController extends Controller
         Gate::authorize('access-admin-dashboard');
 
         return view('admin.businesses.create', [
-            'owners' => User::query()->withRole('business-owner')->active()->orderBy('name')->get(['id', 'name', 'email']),
+            'owners' => User::query()->withRole(Role::BUSINESS_OWNER)->active()->orderBy('name')->get(['id', 'name', 'email']),
             'categories' => Category::query()->active()->ordered()->get(),
             'states' => State::query()->active()->ordered()->get(),
             'cities' => City::query()->active()->orderBy('name')->get(['id', 'state_id', 'name']),
@@ -39,7 +40,7 @@ class BusinessController extends Controller
     {
         Gate::authorize('access-admin-dashboard');
         $data = $request->validated();
-        $owner = User::query()->withRole('business-owner')->active()->findOrFail($data['owner_id']);
+        $owner = User::query()->withRole(Role::BUSINESS_OWNER)->active()->findOrFail($data['owner_id']);
         $verification = VerificationStatus::from($data['verification_status']);
 
         $business = DB::transaction(function () use ($data, $owner, $verification, $entitlementService, $request) {
