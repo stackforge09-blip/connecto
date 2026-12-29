@@ -2,7 +2,7 @@
 
 :root { --hc-primary:#073B78; --hc-accent:#FFC928; --hc-connect:#1769AA; --hc-cloud:#F3F7FC; --hc-navy:#142B45; }
 body { background:var(--hc-cloud); color:var(--hc-navy); font-family:'Inter',sans-serif; }
-h1,h2,h3,h4,h5,h6,.navbar-brand,.nav-link,.btn,.hc-kicker,.hc-display { font-family:'Manrope',sans-serif; }
+h1,h2,h3,h4,h5,h6,.navbar-brand,.nav-link,.btn,.hc-kicker,.hc-display { font-family:'Outfit',sans-serif; }
 .hc-navbar { background:var(--hc-primary); padding:1rem 0; box-shadow:0 4px 20px rgba(7,59,120,.12); }
 .hc-brand { color:#fff!important; font-weight:800; letter-spacing:-.04em; }
 .hc-brand-mark { display:inline-grid; place-items:center; width:31px; height:31px; margin-right:.5rem; color:var(--hc-primary); background:var(--hc-accent); border-radius:10px; font-size:1rem; }
@@ -41,7 +41,7 @@ h1,h2,h3,h4,h5,h6,.navbar-brand,.nav-link,.btn,.hc-kicker,.hc-display { font-fam
 .hc-hero-stat-card-link:nth-child(3) .hc-hero-stat-card { animation-delay:.7s; }
 .hc-stat-icon { display:grid; place-items:center; width:60px; height:60px; flex:none; color:var(--hc-primary); background:var(--hc-accent); border-radius:17px; font-size:1.35rem; }
 .hc-hero-stat-card strong,.hc-hero-stat-card span { display:block; }
-.hc-hero-stat-card strong { font-family:'Manrope'; font-size:2rem; letter-spacing:-.06em; line-height:1; }
+.hc-hero-stat-card strong { font-family:'Outfit'; font-size:2rem; letter-spacing:-.06em; line-height:1; }
 .hc-hero-stat-card span { color:rgba(255,255,255,.7); font-size:.8rem; }
 .hc-stat-arrow { margin-left:auto; align-self:flex-start; color:var(--hc-accent); transition:transform .25s ease; }
 .hc-search-wrap { position:relative; z-index:4; max-width:1060px; margin-right:auto; margin-left:auto; padding:.75rem; border:1px solid rgba(255,255,255,.2); border-radius:22px; background:rgba(255,255,255,.13); box-shadow:0 25px 55px rgba(0,20,55,.2); backdrop-filter:blur(12px); }
@@ -99,7 +99,7 @@ h1,h2,h3,h4,h5,h6,.navbar-brand,.nav-link,.btn,.hc-kicker,.hc-display { font-fam
 .hc-directory-card-image-fallback { display:grid; place-items:center; color:rgba(255,255,255,.85); font-size:2.2rem; }
 .hc-directory-card-image-label { position:absolute; z-index:1; right:.75rem; bottom:.7rem; padding:.35rem .55rem; color:#fff; border:1px solid rgba(255,255,255,.3); border-radius:999px; background:rgba(7,59,120,.58); backdrop-filter:blur(8px); font-size:.68rem; font-weight:700; }
 .hc-directory-card .card-body { padding:1.15rem; }
-.hc-text-link { color:var(--hc-connect); font-family:'Manrope'; font-size:.8rem; font-weight:700; text-decoration:none; }
+.hc-text-link { color:var(--hc-connect); font-family:'Outfit'; font-size:.8rem; font-weight:700; text-decoration:none; }
 .hc-text-link:hover { color:var(--hc-primary); }
 .hc-category-icon { display:grid; place-items:center; width:44px; height:44px; flex:none; color:var(--hc-connect); background:#e5f0fb; border-radius:14px; font-size:1.15rem; transition:.25s ease; }
 .card:has(.hc-card-label),.hc-explore-band .border { border:1px solid #e2ebf5!important; border-radius:16px!important; box-shadow:0 8px 25px rgba(20,43,69,.05)!important; transition:transform .25s ease,box-shadow .25s ease; }
@@ -137,10 +137,10 @@ h1,h2,h3,h4,h5,h6,.navbar-brand,.nav-link,.btn,.hc-kicker,.hc-display { font-fam
 .hc-footer { position:relative; overflow:hidden; padding:4.5rem 0 1.5rem; color:rgba(255,255,255,.7); background:#0b2745; }
 .hc-footer:before { content:''; position:absolute; width:480px; height:480px; right:-180px; top:-300px; border:1px solid rgba(255,255,255,.1); border-radius:50%; box-shadow:0 0 0 35px rgba(255,255,255,.025),0 0 0 70px rgba(255,255,255,.018); }
 .hc-footer .container { position:relative; z-index:1; }
-.hc-footer-brand { display:inline-flex; align-items:center; color:#fff!important; font-family:'Manrope'; font-size:1.2rem; font-weight:800; letter-spacing:-.04em; text-decoration:none; }
+.hc-footer-brand { display:inline-flex; align-items:center; color:#fff!important; font-family:'Outfit'; font-size:1.2rem; font-weight:800; letter-spacing:-.04em; text-decoration:none; }
 .hc-footer-brand .hc-brand-mark { width:34px; height:34px; }
 .hc-footer-copy { max-width:300px; margin-top:1rem; font-size:.84rem; line-height:1.7; }
-.hc-footer-heading { margin-bottom:1rem; color:#fff; font-family:'Manrope'; font-size:.75rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+.hc-footer-heading { margin-bottom:1rem; color:#fff; font-family:'Outfit'; font-size:.75rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
 .hc-footer-link { display:block; margin-bottom:.7rem; color:rgba(255,255,255,.65); font-size:.84rem; text-decoration:none; transition:color .2s ease,transform .2s ease; }
 .hc-footer-link:hover { color:var(--hc-accent); transform:translateX(3px); }
 .hc-footer-pill { display:inline-flex; align-items:center; gap:.5rem; padding:.65rem .8rem; color:#fff; border:1px solid rgba(255,255,255,.13); border-radius:12px; background:rgba(255,255,255,.06); font-size:.78rem; }
@@ -164,7 +164,7 @@ h1,h2,h3,h4,h5,h6,.navbar-brand,.nav-link,.btn,.hc-kicker,.hc-display { font-fam
 .hc-empty-state { padding:2rem; border:1px dashed #cbdbea; border-radius:16px; background:rgba(255,255,255,.7); text-align:center; color:#64748b; }
 .hc-empty-state i { display:block; margin-bottom:.55rem; color:#8eb8df; font-size:1.7rem; }
 .hc-how-card { height:100%; padding:1.5rem; border:1px solid #e2ebf5; border-radius:18px; background:#fff; box-shadow:0 8px 25px rgba(20,43,69,.05); }
-.hc-how-number { display:grid; place-items:center; width:35px; height:35px; margin-bottom:1.1rem; color:var(--hc-primary); background:#e5f0fb; border-radius:11px; font-family:'Manrope'; font-weight:800; }
+.hc-how-number { display:grid; place-items:center; width:35px; height:35px; margin-bottom:1.1rem; color:var(--hc-primary); background:#e5f0fb; border-radius:11px; font-family:'Outfit'; font-weight:800; }
 .hc-how-card h3 { color:var(--hc-navy); font-size:1rem; font-weight:800; }
 .hc-how-card p { margin:0; color:#64748b; font-size:.86rem; line-height:1.65; }
 .hc-suggestions-menu { z-index:1050; max-height:360px; overflow-y:auto; }

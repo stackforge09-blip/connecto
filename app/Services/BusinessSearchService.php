@@ -13,6 +13,7 @@ use App\Models\State;
 use App\Support\GeoDistance;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
 
 class BusinessSearchService
@@ -77,7 +78,8 @@ class BusinessSearchService
      */
     public function search(array $filters, int $perPage = 12): LengthAwarePaginator
     {
-        $query = $this->baseListingQuery();
+        $query = $this->baseListingQuery()
+            ->addSelect(['businesses.cover_image_path', 'businesses.logo_path']);
 
         $term = trim((string) ($filters['q'] ?? ''));
         $stateFilter = trim((string) ($filters['state'] ?? ''));
@@ -200,7 +202,13 @@ class BusinessSearchService
                 ->orderByDesc('businesses.created_at');
         }
 
-        return $query->paginate($perPage)->withQueryString();
+        // Page links repeat the query string, so drop coordinates the visitor has not consented to share.
+        $linkQuery = Paginator::resolveQueryString() ?? [];
+        if (! $hasConsentedCoords) {
+            unset($linkQuery['lat'], $linkQuery['lng']);
+        }
+
+        return $query->paginate($perPage)->appends($linkQuery);
     }
 
     /**

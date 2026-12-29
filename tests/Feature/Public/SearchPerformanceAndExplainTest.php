@@ -23,8 +23,19 @@ test('search service avoids select star, avoids N+1 queries, and uses mysql inde
     $queries = DB::getQueryLog();
     DB::disableQueryLog();
 
+    // 3 filter lookups + count + listing + 8 eager-loaded relations
     expect($paginator->total())->toBe(1)
-        ->and(count($queries))->toBeLessThanOrEqual(12);
+        ->and(count($queries))->toBeLessThanOrEqual(13);
+
+    // A full page of results must not cost more than count + listing + 8 relations (no N+1)
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $fullPage = app(BusinessSearchService::class)->search([], 12);
+    $fullPageQueries = DB::getQueryLog();
+    DB::disableQueryLog();
+
+    expect($fullPage->count())->toBe(12)
+        ->and(count($fullPageQueries))->toBeLessThanOrEqual(10);
 
     // Ensure main businesses listing query projects explicit columns, not SELECT *
     $businessSelectSql = collect($queries)

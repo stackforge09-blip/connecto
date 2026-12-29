@@ -4,10 +4,10 @@
 
 @section('content')
 <div class="container py-4">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div class="d-head">
         <div>
-            <h1 class="h3 fw-bold mb-0">Account Profile</h1>
-            <p class="text-muted small mb-0">
+            <h1>Account Profile</h1>
+            <p>
                 Role: <span class="badge text-bg-primary">{{ $user->role?->name }}</span>
                 &middot; Status: <span class="badge text-bg-success">{{ ucfirst($user->status->value) }}</span>
             </p>

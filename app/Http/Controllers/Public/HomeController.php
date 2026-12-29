@@ -17,6 +17,16 @@ use Illuminate\View\View;
 
 class HomeController extends Controller
 {
+    /** "What's on your list today?": category slug => [the need in plain words, photo]. */
+    private const NEEDS = [
+        'restaurants-food' => ['Somewhere good to eat', 'food-2'],
+        'home-repair-services' => ['Something at home is broken', 'repair-1'],
+        'automobiles-garages' => ['The car or bike needs work', 'auto-3'],
+        'healthcare-clinics' => ['Someone needs a check-up', 'health-2'],
+        'beauty-wellness' => ['Time to look your best', 'beauty-2'],
+        'financial-legal' => ['Tax and paperwork are due', 'finance-3'],
+    ];
+
     public function index(BusinessSearchService $searchService, SeoMetadataService $seoService, PublicCacheService $publicCache): View
     {
         $seo = $seoService->forHome();
@@ -36,6 +46,7 @@ class HomeController extends Controller
                 'popularServices' => collect(),
                 'recentBusinesses' => collect(),
                 'premiumBusinesses' => collect(),
+                'needs' => collect(),
                 'stats' => ['states' => 0, 'cities' => 0, 'categories' => 0, 'businesses' => 0],
             ]);
         }
@@ -67,6 +78,7 @@ class HomeController extends Controller
             ->get());
 
         $featuredBusinesses = $publicCache->remember('home:featured-businesses', 120, fn () => $searchService->baseListingQuery()
+            ->addSelect(['businesses.cover_image_path', 'businesses.logo_path'])
             ->where('businesses.is_featured', true)
             ->orderByDesc('businesses.average_rating')
             ->limit(6)
@@ -78,6 +90,7 @@ class HomeController extends Controller
             ->get());
 
         $premiumBusinesses = $publicCache->remember('home:premium-businesses', 120, fn () => $searchService->baseListingQuery()
+            ->addSelect(['businesses.cover_image_path', 'businesses.logo_path'])
             ->withValidPaidPremium()
             ->orderByDesc('businesses.average_rating')
             ->orderByDesc('businesses.created_at')
@@ -105,6 +118,26 @@ class HomeController extends Controller
             ->limit(8)
             ->get());
 
+        $needs = $publicCache->remember('home:needs', 300, function () use ($searchService) {
+            $categories = Category::query()->active()->whereIn('slug', array_keys(self::NEEDS))->get()->keyBy('slug');
+
+            return collect(self::NEEDS)
+                ->filter(fn (array $need, string $slug) => $categories->has($slug))
+                ->map(fn (array $need, string $slug) => [
+                    'title' => $need[0],
+                    'photo' => $need[1],
+                    'category' => $categories[$slug],
+                    'businesses' => $searchService->baseListingQuery()
+                        ->whereIn('businesses.primary_category_id', [$categories[$slug]->id, ...$categories[$slug]->descendantIds()])
+                        ->orderByDesc('businesses.average_rating')
+                        ->orderByDesc('businesses.total_reviews')
+                        ->limit(3)
+                        ->get(),
+                ])
+                ->filter(fn (array $need) => $need['businesses']->isNotEmpty())
+                ->values();
+        });
+
         $stats = $publicCache->remember('home:stats', 300, fn () => [
             'states' => $states->count(),
             'cities' => City::query()->active()->count(),
@@ -121,6 +154,7 @@ class HomeController extends Controller
             'popularServices',
             'recentBusinesses',
             'premiumBusinesses',
+            'needs',
             'stats'
         ));
     }

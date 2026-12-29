@@ -11,11 +11,22 @@ use App\Models\Payment;
 use App\Models\Subscription;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
+/**
+ * InnoDB FULLTEXT indexes only see committed rows, so commit out of RefreshDatabase's transaction.
+ * RefreshDatabase detects this and re-migrates before the next test.
+ */
+function seedForFullTextSearch(): void
+{
+    test()->seed(DatabaseSeeder::class);
+    DB::commit();
+}
+
 test('search engine supports business name, category, service, city, locality, pincode, and combined filters', function () {
-    $this->seed(DatabaseSeeder::class);
+    seedForFullTextSearch();
 
     // Search by business name
     $this->get('/search?q=Dakshin')
@@ -52,15 +63,22 @@ test('search engine supports business name, category, service, city, locality, p
         ->assertSee('Dakshin Spice Kitchen');
 
     // Verified filter excludes unverified Deccan Auto Works
-    $this->get('/search?verified=1')
+    $this->get('/search?verified=1&city=new-delhi')
         ->assertStatus(200)
-        ->assertSee('Rajdhani Tax &amp; GST Associates', false)
+        ->assertSee('Rajdhani Tax &amp; GST Associates', false);
+    $this->get('/search?city=hyderabad')
+        ->assertStatus(200)
+        ->assertSee('Deccan Auto Works');
+    $this->get('/search?verified=1&city=hyderabad')
+        ->assertStatus(200)
         ->assertDontSee('Deccan Auto Works');
 
     // Premium filter excludes free Rajdhani Tax and includes verified paid Dakshin Spice Kitchen
     $this->get('/search?premium=1')
         ->assertStatus(200)
-        ->assertSee('Dakshin Spice Kitchen')
+        ->assertSee('Dakshin Spice Kitchen');
+    $this->get('/search?premium=1&city=new-delhi')
+        ->assertStatus(200)
         ->assertDontSee('Rajdhani Tax &amp; GST Associates', false);
 });
 
@@ -124,7 +142,7 @@ test('proximity search requires explicit location consent and does not expose us
 });
 
 test('debounced search suggestions endpoint returns structured json and enforces rate limiting', function () {
-    $this->seed(DatabaseSeeder::class);
+    seedForFullTextSearch();
 
     $this->getJson('/search/suggestions?q=Dak')
         ->assertStatus(200)

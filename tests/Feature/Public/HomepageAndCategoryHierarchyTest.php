@@ -20,9 +20,25 @@ test('homepage renders all required discovery sections with seeded dataset', fun
         ->assertSee('Popular Services')
         ->assertSee('Premium Business Listings')
         ->assertSee('Recently Added Businesses')
+        ->assertSee('From search to phone call in three steps')
         ->assertSee('Register Your Business')
         ->assertSee('Dakshin Spice Kitchen')
         ->assertSee('SmileCraft Dental &amp; Implant Studio', false);
+});
+
+test('homepage needs section lists published businesses from the whole category tree', function () {
+    $this->seed(DatabaseSeeder::class);
+    $dosa = Business::query()->where('slug', 'dakshin-spice-kitchen-mumbai')->firstOrFail();
+    $dosa->forceFill(['average_rating' => 5])->save();
+
+    // Filed two levels below Restaurants & Food, and still first in its list.
+    $needs = $this->get('/')->assertOk()->assertSee('on your list today?')->viewData('needs');
+    $eat = $needs->firstWhere('title', 'Somewhere good to eat');
+    expect($eat['businesses']->first()->id)->toBe($dosa->id);
+
+    $dosa->forceFill(['status' => BusinessStatus::Suspended])->save();
+    $eat = $this->get('/')->assertOk()->viewData('needs')->firstWhere('title', 'Somewhere good to eat');
+    expect($eat === null || ! $eat['businesses']->contains('id', $dosa->id))->toBeTrue();
 });
 
 test('unlimited category hierarchy resolves ancestors and descendant listings on category pages', function () {

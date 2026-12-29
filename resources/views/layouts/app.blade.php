@@ -1,27 +1,50 @@
+@php
+    // Public pages share one design. The admin and business dashboards keep the sidebar layout.
+    $isPublicSite = auth()->guest() || request()->routeIs('home', 'search', 'category.show', 'location.*', 'business.public.show', 'verification.notice');
+    $siteSettings = \App\Models\PlatformSetting::query()
+        ->whereIn('key', ['platform.name', 'platform.tagline', 'platform.logo_path', 'platform.support_email', 'platform.support_phone'])
+        ->pluck('value', 'key');
+    $siteName = $siteSettings->get('platform.name') ?: config('helpconnect.platform.name');
+    $siteTagline = $siteSettings->get('platform.tagline') ?: config('helpconnect.platform.tagline');
+    $siteSupportEmail = $siteSettings->get('platform.support_email') ?: config('helpconnect.platform.support_email');
+    $siteSupportPhone = $siteSettings->get('platform.support_phone') ?: config('helpconnect.platform.support_phone');
+    $siteLogoPath = $siteSettings->get('platform.logo_path');
+    $siteLogoUrl = $siteLogoPath ? Storage::url($siteLogoPath) : asset('favicon.svg');
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', $seo['title'] ?? config('helpconnect.platform.name').' - '.config('helpconnect.platform.tagline'))</title>
-    <meta name="description" content="@yield('meta_description', $seo['description'] ?? 'Discover verified local businesses, categories, and services across India on HelpConnect.')">
+    <title>@yield('title', $seo['title'] ?? $siteName.' - '.$siteTagline)</title>
+    <meta name="description" content="@yield('meta_description', $seo['description'] ?? $siteTagline)">
     <link rel="canonical" href="@yield('canonical', $seo['canonical'] ?? url()->current())">
-    <meta property="og:title" content="@yield('title', $seo['title'] ?? config('helpconnect.platform.name'))">
-    <meta property="og:description" content="@yield('meta_description', $seo['description'] ?? config('helpconnect.platform.tagline'))">
+    <meta property="og:title" content="@yield('title', $seo['title'] ?? $siteName)">
+    <meta property="og:description" content="@yield('meta_description', $seo['description'] ?? $siteTagline)">
     <meta property="og:type" content="website">
     <meta property="og:url" content="@yield('canonical', $seo['canonical'] ?? url()->current())">
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-    <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" href="{{ $siteLogoUrl }}">
+    @unless ($siteLogoPath)<link rel="alternate icon" href="{{ asset('favicon.ico') }}">@endunless
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     @if (! empty($seo['schema']))
         <script type="application/ld+json">{!! json_encode($seo['schema'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
     @endif
     @stack('structured_data')
+
+    @unless ($isPublicSite)
+        <script>
+            try {
+                if (localStorage.getItem('hc-dashboard-theme') === 'dark') {
+                    document.documentElement.dataset.hcTheme = 'dark';
+                }
+            } catch (_) {}
+        </script>
+    @endunless
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -29,81 +52,52 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
     <style>
-        body {
-            background-color: #f8f9fa;
-        }
-        .hc-hero {
-            background: linear-gradient(135deg, #0d3b66 0%, #1d5fa7 100%);
-            color: #ffffff;
-        }
         .hc-suggestions-menu {
             z-index: 1050;
             max-height: 360px;
             overflow-y: auto;
         }
     </style>
+    <link href="{{ asset('css/site.css') }}?v={{ filemtime(public_path('css/site.css')) }}" rel="stylesheet">
+    @unless ($isPublicSite)
+        <link href="{{ asset('css/dashboard.css') }}?v={{ filemtime(public_path('css/dashboard.css')) }}" rel="stylesheet">
+    @endunless
     @stack('styles')
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100 s-site @unless ($isPublicSite) s-app hc-signed-in @endunless @yield('body_class')">
     <a class="visually-hidden-focusable btn btn-light btn-sm m-2 position-absolute" href="#main-content">Skip to main content</a>
 
-    <nav class="navbar navbar-expand-lg hc-navbar" aria-label="Main navigation">
-        <div class="container">
-            <a class="navbar-brand hc-brand" href="{{ route('home') }}">
-                <span class="hc-brand-mark"><i class="bi bi-compass" aria-hidden="true"></i></span>{{ config('helpconnect.platform.name') }}
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#hcNavbar" aria-controls="hcNavbar" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="hcNavbar">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('home') }}">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('search') }}">Search Directory</a>
-                    </li>
-                    @auth
-                        @if (auth()->user()->isBusinessOwner())
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ route('business.dashboard') }}">Business Dashboard</a>
-                            </li>
-                        @endif
-                        @if (auth()->user()->isSuperAdmin())
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ route('admin.dashboard') }}">Admin Dashboard</a>
-                            </li>
-                        @endif
-                    @endauth
-                </ul>
-
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-                    @guest
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('login') }}">Log in</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="btn btn-warning btn-sm fw-semibold px-3" href="{{ route('register') }}">List Your Business</a>
-                        </li>
-                    @else
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('account.profile') }}">
-                                <i class="bi bi-person-circle me-1" aria-hidden="true"></i>{{ auth()->user()->name }}
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <form method="POST" action="{{ route('logout') }}" class="d-inline">
-                                @csrf
-                                <button type="submit" class="btn btn-outline-light btn-sm">
-                                    <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Logout
-                                </button>
-                            </form>
-                        </li>
-                    @endguest
-                </ul>
-            </div>
-        </div>
-    </nav>
+    @if ($isPublicSite)
+        @include('public.partials.site-header')
+    @else
+        @php
+            $dashboardUser = auth()->user();
+            $activityUrl = $dashboardUser->isSuperAdmin()
+                ? route('admin.inquiries')
+                : ($dashboardUser->isBusinessOwner() ? route('business.dashboard') : route('account.profile'));
+        @endphp
+        @if (! request()->routeIs('admin.dashboard'))
+            <header class="hc-app-header">
+                <div class="hc-app-header-inner">
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="btn hc-app-menu" type="button" popovertarget="accountSidebar" aria-controls="accountSidebar" aria-label="Open navigation menu">
+                            <i class="bi bi-list" aria-hidden="true"></i>
+                        </button>
+                    <a class="hc-app-header-brand" href="{{ route('home') }}">@if ($siteLogoPath)<img class="hc-brand-logo" src="{{ $siteLogoUrl }}" alt="">@endif<span>{{ $siteName }}</span></a>
+                    </div>
+                    <div class="hc-app-tools">
+                        <a class="hc-app-icon" href="{{ $activityUrl }}" aria-label="Notifications and activity" title="Notifications and activity">
+                            <i class="bi bi-bell" aria-hidden="true"></i>
+                        </a>
+                        <button class="hc-app-icon" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+                            <i class="bi bi-moon-stars" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+        @endif
+        @include('layouts.account-sidebar')
+    @endif
 
     <main id="main-content" class="flex-grow-1">
         @if (session('status'))
@@ -118,42 +112,54 @@
         @yield('content')
     </main>
 
-    <footer class="hc-footer mt-5">
-        <div class="container">
-            <div class="row g-4">
-                <div class="col-lg-5">
-                    <a class="hc-footer-brand" href="{{ route('home') }}"><span class="hc-brand-mark"><i class="bi bi-compass" aria-hidden="true"></i></span>{{ config('helpconnect.platform.name') }}</a>
-                    <p class="hc-footer-copy">A more confident way to discover, compare, and connect with trusted local businesses across India.</p>
-                    <span class="hc-footer-pill"><i class="bi bi-shield-check" aria-hidden="true"></i> Built for trusted local connections</span>
-                </div>
-                <div class="col-6 col-md-3 col-lg-2">
-                    <div class="hc-footer-heading">Discover</div>
-                    <a class="hc-footer-link" href="{{ route('search') }}">Search directory</a>
-                    <a class="hc-footer-link" href="{{ route('sitemap') }}">Explore sitemap</a>
-                    <a class="hc-footer-link" href="{{ route('home') }}#popular-categories-heading">Popular categories</a>
-                </div>
-                <div class="col-6 col-md-3 col-lg-2">
-                    <div class="hc-footer-heading">For businesses</div>
-                    <a class="hc-footer-link" href="{{ route('register') }}">List your business</a>
-                    <a class="hc-footer-link" href="{{ route('login') }}">Business login</a>
-                    <a class="hc-footer-link" href="{{ route('register') }}">Premium storefronts</a>
-                </div>
-                <div class="col-md-6 col-lg-3">
-                    <div class="hc-footer-heading">The HelpConnect promise</div>
-                    <p class="hc-footer-copy mt-0">Local discovery should feel simple, useful, and human. That is what we are building.</p>
-                    <div class="d-flex gap-2"><span class="hc-footer-pill"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Verified</span><span class="hc-footer-pill"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> Fast</span></div>
-                </div>
-            </div>
-            <div class="hc-footer-bottom">
-                <span>&copy; {{ date('Y') }} {{ config('helpconnect.platform.name') }} &middot; India Local Business Directory</span>
-                <div class="d-flex gap-3"><a href="{{ route('search') }}">Search</a><a href="{{ route('sitemap') }}">Sitemap</a><span>Currency: {{ config('helpconnect.currency.code') }} ({{ config('helpconnect.currency.symbol') }})</span></div>
-            </div>
-        </div>
-    </footer>
+    @if ($isPublicSite)
+        @include('public.partials.site-footer')
+    @else
+        <footer class="d-foot">
+            <span>&copy; {{ date('Y') }} {{ $siteName }}</span>
+            <nav aria-label="Footer"><a href="{{ route('home') }}">Home</a><a href="{{ route('search') }}">Search directory</a></nav>
+        </footer>
+    @endif
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    @unless ($isPublicSite)
+        <script>
+            (() => {
+                const root = document.documentElement;
+                const themeButton = document.querySelector('[data-theme-toggle]');
+                const sidebarButton = document.querySelector('[data-sidebar-collapse]');
+
+                const applyTheme = (theme) => {
+                    root.dataset.hcTheme = theme;
+                    themeButton?.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+                    themeButton?.setAttribute('title', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+                    const icon = themeButton?.querySelector('i');
+                    if (icon) icon.className = `bi ${theme === 'dark' ? 'bi-sun' : 'bi-moon-stars'}`;
+                };
+
+                applyTheme(localStorage.getItem('hc-dashboard-theme') === 'dark' ? 'dark' : 'light');
+                themeButton?.addEventListener('click', () => {
+                    const nextTheme = root.dataset.hcTheme === 'dark' ? 'light' : 'dark';
+                    localStorage.setItem('hc-dashboard-theme', nextTheme);
+                    applyTheme(nextTheme);
+                });
+
+                if (localStorage.getItem('hc-sidebar-collapsed') === 'true' && window.matchMedia('(min-width: 992px)').matches) {
+                    document.body.classList.add('hc-sidebar-collapsed');
+                }
+                sidebarButton?.setAttribute('aria-expanded', String(!document.body.classList.contains('hc-sidebar-collapsed')));
+                sidebarButton?.addEventListener('click', () => {
+                    const collapsed = document.body.classList.toggle('hc-sidebar-collapsed');
+                    localStorage.setItem('hc-sidebar-collapsed', String(collapsed));
+                    sidebarButton.setAttribute('aria-expanded', String(!collapsed));
+                    sidebarButton.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+                    sidebarButton.setAttribute('title', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+                });
+            })();
+        </script>
+    @endunless
     @stack('scripts')
 </body>
 </html>

@@ -52,7 +52,7 @@ class SearchController extends Controller
             ->orderByDesc('is_major')
             ->orderBy('name')
             ->get();
-        $categories = Category::query()->select(['id', 'parent_id', 'name', 'slug'])->active()->ordered()->get();
+        $categories = Category::query()->select(['id', 'parent_id', 'name', 'slug', 'icon_class'])->active()->ordered()->get();
 
         $localities = collect();
         if (! empty($filters['city'])) {

@@ -42,6 +42,14 @@ return new class extends Migration
             $table->dropIndex('idx_services_avail_feat_name');
         });
 
+        // MySQL drops its implicit locality_id index once idx_businesses_locality_status can serve
+        // the foreign key, so restore one before removing the composite index.
+        if (! Schema::hasIndex('businesses', 'businesses_locality_id_foreign')) {
+            Schema::table('businesses', function (Blueprint $table) {
+                $table->index('locality_id', 'businesses_locality_id_foreign');
+            });
+        }
+
         Schema::table('businesses', function (Blueprint $table) {
             $table->dropIndex('idx_businesses_status_created');
             $table->dropIndex('idx_businesses_status_feat_rating');

@@ -9,6 +9,7 @@ use App\Http\Requests\Business\StoreBusinessRequest;
 use App\Http\Requests\Business\UpdateBusinessRequest;
 use App\Models\AuditLog;
 use App\Models\Business;
+use App\Models\ContactEvent;
 use App\Models\Inquiry;
 use App\Models\Category;
 use App\Models\City;
@@ -26,15 +27,43 @@ class BusinessDashboardController extends Controller
     {
         Gate::authorize('access-business-dashboard');
 
-        $businesses = $request->user()
-            ->businesses()
-            ->with(['primaryCategory', 'city', 'state', 'activeSubscription.membershipPlan'])
+        $user = $request->user();
+        $status = BusinessStatus::tryFrom($request->string('status')->toString());
+        $term = trim($request->string('q')->toString());
+
+        $businesses = $user->businesses()
+            ->with(['primaryCategory', 'city', 'activeSubscription.membershipPlan'])
+            ->withCount('inquiries')
+            ->withCount([
+                'contactEvents as calls_30d_count' => fn ($query) => $query->where('type', 'call')->where('created_at', '>=', now()->subDays(30)),
+                'contactEvents as whatsapp_30d_count' => fn ($query) => $query->where('type', 'whatsapp')->where('created_at', '>=', now()->subDays(30)),
+            ])
+            ->when($status, fn ($query) => $query->where('status', $status))
+            ->when($term !== '', fn ($query) => $query->where('name', 'like', '%'.addcslashes($term, '%_\\').'%'))
             ->latest()
-            ->get();
+            ->latest('id')
+            ->paginate(12)
+            ->withQueryString();
+
+        $ownedIds = $user->businesses()->select('id');
+        $contacts = ContactEvent::query()
+            ->whereIn('business_id', $ownedIds)
+            ->where('created_at', '>=', now()->subDays(30))
+            ->toBase()
+            ->selectRaw('type, COUNT(*) AS total')
+            ->groupBy('type')
+            ->pluck('total', 'type');
 
         return view('business.dashboard', [
-            'user' => $request->user(),
+            'user' => $user,
             'businesses' => $businesses,
+            'stats' => [
+                'total' => $user->businesses()->count(),
+                'live' => $user->businesses()->where('status', BusinessStatus::Published)->count(),
+                'new_inquiries' => Inquiry::query()->whereIn('business_id', $ownedIds)->where('status', InquiryStatus::New)->count(),
+                'calls' => (int) $contacts->get('call', 0),
+                'whatsapp' => (int) $contacts->get('whatsapp', 0),
+            ],
         ]);
     }
 
