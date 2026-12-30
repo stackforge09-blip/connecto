@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\BusinessStatus;
 use App\Enums\VerificationStatus;
+use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreBusinessRequest;
 use App\Models\AuditLog;
@@ -15,11 +16,13 @@ use App\Models\City;
 use App\Models\State;
 use App\Models\User;
 use App\Services\SubscriptionEntitlementService;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
 
 class BusinessController extends Controller
@@ -40,10 +43,25 @@ class BusinessController extends Controller
     {
         Gate::authorize('access-admin-dashboard');
         $data = $request->validated();
-        $owner = User::query()->withRole(Role::BUSINESS_OWNER)->active()->findOrFail($data['owner_id']);
+        $data['slug'] = $this->uniqueSlug($data['name']);
+        $coverImagePath = $request->file('cover_image')?->store('businesses/covers', 'public');
+        $owner = $data['owner_mode'] === 'existing'
+            ? User::query()->withRole(Role::BUSINESS_OWNER)->active()->findOrFail($data['owner_id'])
+            : null;
         $verification = VerificationStatus::from($data['verification_status']);
 
-        $business = DB::transaction(function () use ($data, $owner, $verification, $entitlementService, $request) {
+        $business = DB::transaction(function () use ($data, &$owner, $verification, $entitlementService, $request, $coverImagePath) {
+            if ($data['owner_mode'] === 'new') {
+                $owner = User::create([
+                    'role_id' => Role::query()->where('slug', Role::BUSINESS_OWNER)->firstOrFail()->id,
+                    'name' => $data['new_owner_name'],
+                    'email' => strtolower($data['new_owner_email']),
+                    'phone' => $data['new_owner_phone'],
+                    'password' => Str::random(64),
+                    'status' => UserStatus::Active,
+                ]);
+            }
+
             $business = Business::create([
                 'owner_id' => $owner->id,
                 'primary_category_id' => $data['primary_category_id'],
@@ -52,6 +70,7 @@ class BusinessController extends Controller
                 'name' => $data['name'],
                 'slug' => $data['slug'],
                 'description' => $data['description'] ?? null,
+                'cover_image_path' => $coverImagePath,
                 'primary_phone' => $data['primary_phone'],
                 'whatsapp_number' => $data['whatsapp_number'] ?? null,
                 'email' => $data['email'] ?? null,
@@ -71,8 +90,16 @@ class BusinessController extends Controller
             $business->categories()->syncWithoutDetaching([$business->primary_category_id => ['is_primary' => true]]);
             $entitlementService->activateFreePlan($business, $request->user());
             AuditLog::record('admin.business.created', $business, $request->user(), null, ['owner_id' => $owner->id, 'verified' => $verification === VerificationStatus::Verified]);
+            if ($data['owner_mode'] === 'new') {
+                AuditLog::record('admin.business_owner.created', $owner, $request->user(), null, ['business_id' => $business->id]);
+            }
             return $business;
         });
+
+        if ($data['owner_mode'] === 'new') {
+            event(new Registered($owner));
+            Password::sendResetLink(['email' => $owner->email]);
+        }
 
         return redirect()->route('admin.businesses.show', $business)->with('status', 'Business listing created successfully.');
     }
@@ -109,5 +136,18 @@ class BusinessController extends Controller
         }
         AuditLog::record('admin.business.'.$data['action'], $business, $request->user(), $old, $business->only(['status', 'verification_status', 'verified_at']), ['reason' => $data['reason'] ?? null]);
         return back()->with('status', 'Business moderation action applied.');
+    }
+
+    private function uniqueSlug(string $name): string
+    {
+        $base = Str::slug($name) ?: 'business';
+        $slug = $base;
+        $suffix = 2;
+
+        while (Business::withTrashed()->where('slug', $slug)->exists()) {
+            $slug = $base.'-'.$suffix++;
+        }
+
+        return $slug;
     }
 }

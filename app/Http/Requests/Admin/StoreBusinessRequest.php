@@ -17,20 +17,26 @@ class StoreBusinessRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        if (is_string($this->input('new_owner_email'))) {
+            $this->merge(['new_owner_email' => strtolower(trim($this->input('new_owner_email')))]);
+        }
         if (is_string($this->input('primary_phone')) && IndianPhone::isValid($this->input('primary_phone'))) {
             $this->merge(['primary_phone' => IndianPhone::normalize($this->input('primary_phone'))]);
         }
-        if ($this->filled('slug')) {
-            $this->merge(['slug' => strtolower(trim((string) $this->input('slug')))]);
+        if (is_string($this->input('new_owner_phone')) && IndianPhone::isValid($this->input('new_owner_phone'))) {
+            $this->merge(['new_owner_phone' => IndianPhone::normalize($this->input('new_owner_phone'))]);
         }
     }
 
     public function rules(): array
     {
         return [
-            'owner_id' => ['required', 'integer', Rule::exists('users', 'id')->where(fn ($query) => $query->where('status', 'active'))],
+            'owner_mode' => ['required', Rule::in(['existing', 'new'])],
+            'owner_id' => ['required_if:owner_mode,existing', 'nullable', 'integer', Rule::exists('users', 'id')->where(fn ($query) => $query->where('status', 'active'))],
+            'new_owner_name' => ['required_if:owner_mode,new', 'nullable', 'string', 'min:2', 'max:120'],
+            'new_owner_email' => ['required_if:owner_mode,new', 'nullable', 'email:rfc', 'max:191', 'unique:users,email'],
+            'new_owner_phone' => ['required_if:owner_mode,new', 'nullable', 'string', new IndianMobileNumber(), 'unique:users,phone'],
             'name' => ['required', 'string', 'min:3', 'max:180'],
-            'slug' => ['required', 'string', 'alpha_dash', 'min:3', 'max:200', 'unique:businesses,slug'],
             'primary_category_id' => ['required', 'integer', 'exists:categories,id'],
             'state_id' => ['required', 'integer', 'exists:states,id'],
             'city_id' => ['required', 'integer', 'exists:cities,id'],
@@ -43,6 +49,7 @@ class StoreBusinessRequest extends FormRequest
             'email' => ['nullable', 'email:rfc', 'max:150'],
             'website_url' => ['nullable', 'url:http,https', 'max:255'],
             'description' => ['nullable', 'string', 'max:5000'],
+            'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'average_rating' => ['nullable', 'numeric', 'between:0,5'],
