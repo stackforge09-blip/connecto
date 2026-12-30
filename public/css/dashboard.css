@@ -1,4 +1,5 @@
 /* Admin and business owner dashboards. Loaded after site.css, which holds the shared colours and controls. */
+html:has(body.s-app) { font-size: 15px; }
 .s-app { --navy: #0b2362; --hc-sidebar-width: 15.5rem; background: var(--wash); }
 .s-app :is(.btn, .nav-link, .navbar-brand) { font-family: inherit; }
 .s-app .container { max-width: 80rem; padding-inline: clamp(1rem, 2.5vw, 2rem); }
@@ -58,6 +59,14 @@
 .s-app .card-body { padding: 1.3rem; }
 .s-app .card-footer { padding: .9rem 1.3rem; border-top: 1px solid var(--line); border-radius: 0 0 18px 18px; }
 .s-app .card-footer:not(:has(*)) { display: none; }
+.d-upload-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
+.d-upload-heading > i { display: grid; width: 2.5rem; height: 2.5rem; flex: none; place-items: center; border-radius: 12px; background: #eaf0ff; color: var(--accent); font-size: 1.2rem; }
+.d-upload-card { height: 100%; padding: 1rem; border: 1px dashed #aab9d3; border-radius: 14px; background: #f8faff; }
+.d-upload-card .form-label { display: block; }
+.d-upload-current { display: flex; align-items: center; gap: .7rem; margin-bottom: .7rem; color: var(--muted); font-size: .83rem; }
+.d-upload-current img { width: 3rem; height: 3rem; flex: none; border: 1px solid var(--line); border-radius: 9px; background: #fff; object-fit: cover; }
+html[data-hc-theme="dark"] .s-app .d-upload-heading > i { background: #263b68; color: #b8ccff; }
+html[data-hc-theme="dark"] .s-app .d-upload-card { border-color: #52617a; background: #1d293d; }
 .s-app .card > .table-responsive { border-radius: 18px; }
 .s-app .btn { --bs-btn-border-radius: 10px; --bs-btn-padding-y: .52rem; --bs-btn-padding-x: 1.1rem; --bs-btn-font-weight: 600; }
 .s-app .btn-sm { --bs-btn-padding-y: .32rem; --bs-btn-padding-x: .8rem; --bs-btn-font-size: .97rem; --bs-btn-border-radius: 8px; }
