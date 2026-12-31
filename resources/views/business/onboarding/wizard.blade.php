@@ -29,7 +29,29 @@
                     <div class="col-md-6"><div class="d-upload-card"><label for="business-cover" class="form-label"><i class="bi bi-card-image me-1" aria-hidden="true"></i>Main business photo <span class="text-muted fw-normal">(optional)</span></label>@if (!empty($data['cover_image_path']))<div class="d-upload-current"><img src="{{ Storage::url($data['cover_image_path']) }}" alt="Current business photo"><span>Current photo · choose a file to replace it</span></div>@endif<input id="business-cover" type="file" name="cover_image" class="form-control" accept="image/jpeg,image/png,image/webp"><div class="form-text">PNG, JPG, or WebP · up to 4 MB</div></div></div>
                 </div>
             @elseif($step === 3)
-                <h2 class="h4 fw-bold">Choose your categories</h2><div class="row g-3"><div class="col-md-6"><label class="form-label">Primary category</label><select name="primary_category_id" class="form-select" required><option value="">Select category</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected((int) old('primary_category_id', $data['primary_category_id'] ?? 0) === $category->id)>{{ $category->name }}</option>@endforeach</select></div><div class="col-12"><label class="form-label">Additional categories</label><select name="additional_category_ids[]" class="form-select" multiple size="6">@foreach($categories as $category)<option value="{{ $category->id }}" @selected(in_array($category->id, old('additional_category_ids', $data['additional_category_ids'] ?? [])))>{{ $category->name }}</option>@endforeach</select><div class="form-text">Choose as many as apply. On a computer, hold Ctrl or Cmd while you click.</div></div></div>
+                <section class="onboarding-categories">
+                    <h2 class="h4 fw-bold">Choose your categories</h2>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="onboarding-primary-category">Primary category</label>
+                            <select id="onboarding-primary-category" name="primary_category_id" class="form-select js-category-select" data-placeholder="Choose category" required>
+                                <option value="">Choose category</option>
+                                @foreach($categories as $category)
+                                    <option value="{{ $category->id }}" @selected((int) old('primary_category_id', $data['primary_category_id'] ?? 0) === $category->id)>{{ $category->parent_id ? '↳ ' : '' }}{{ $category->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="onboarding-additional-categories">Additional categories</label>
+                            <select id="onboarding-additional-categories" name="additional_category_ids[]" class="form-select js-category-select" data-placeholder="Search and choose categories" multiple>
+                                @foreach($categories as $category)
+                                    <option value="{{ $category->id }}" @selected(in_array($category->id, old('additional_category_ids', $data['additional_category_ids'] ?? [])))>{{ $category->parent_id ? '↳ ' : '' }}{{ $category->name }}</option>
+                                @endforeach
+                            </select>
+                            <div class="form-text">Search by name and select all categories that apply.</div>
+                        </div>
+                    </div>
+                </section>
             @elseif($step === 4)
                 <h2 class="h4 fw-bold">Set your location</h2><div class="row g-3"><div class="col-md-6"><label class="form-label">State</label><select name="state_id" class="form-select" required><option value="">Select state</option>@foreach($states as $state)<option value="{{ $state->id }}" @selected((int) old('state_id', $data['state_id'] ?? 0) === $state->id)>{{ $state->name }}</option>@endforeach</select></div><div class="col-md-6"><label class="form-label">City</label><select name="city_id" class="form-select" required><option value="">Select city</option>@foreach($cities as $city)<option value="{{ $city->id }}" @selected((int) old('city_id', $data['city_id'] ?? 0) === $city->id)>{{ $city->name }}</option>@endforeach</select></div><div class="col-md-6"><label class="form-label">Locality ID <span class="text-muted">(optional)</span></label><input type="number" name="locality_id" class="form-control" value="{{ old('locality_id', $data['locality_id'] ?? '') }}"></div><div class="col-md-6"><label class="form-label">Pincode</label><input name="pincode" class="form-control" maxlength="6" value="{{ old('pincode', $data['pincode'] ?? '') }}" required></div><div class="col-12"><label class="form-label">Full address</label><input name="address_line_1" class="form-control" value="{{ old('address_line_1', $data['address_line_1'] ?? '') }}" required></div><div class="col-12"><label class="form-label">Address line 2 <span class="text-muted">(optional)</span></label><input name="address_line_2" class="form-control" value="{{ old('address_line_2', $data['address_line_2'] ?? '') }}"></div><div class="col-md-6"><label class="form-label">Landmark <span class="text-muted">(optional)</span></label><input name="landmark" class="form-control" value="{{ old('landmark', $data['landmark'] ?? '') }}"></div></div>
             @elseif($step === 5)
@@ -42,3 +64,49 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+    @if ($step === 3)
+        <style>
+            .onboarding-categories .select2-container { width: 100% !important; }
+            .onboarding-categories .select2-container--default .select2-selection--single,
+            .onboarding-categories .select2-container--default .select2-selection--multiple {
+                min-height: 2.9rem;
+                border: 1px solid #adb8cc;
+                border-radius: 10px;
+                background: #fff;
+                color: #17233c;
+            }
+            .onboarding-categories .select2-container--default .select2-selection--single .select2-selection__rendered {
+                padding: .65rem 2.5rem .65rem .8rem;
+                color: #17233c;
+                line-height: 1.5rem;
+            }
+            .onboarding-categories .select2-container--default .select2-selection--single .select2-selection__arrow { top: .65rem; right: .55rem; }
+            .onboarding-categories .select2-container--default .select2-selection--multiple { padding: .2rem .45rem; }
+            .onboarding-categories .select2-container--default .select2-selection--multiple .select2-selection__choice { margin-top: .2rem; }
+            .onboarding-categories .select2-container--default.select2-container--focus .select2-selection--single,
+            .onboarding-categories .select2-container--default.select2-container--focus .select2-selection--multiple,
+            .onboarding-categories .select2-container--default.select2-container--open .select2-selection--single { border-color: #1648c0; box-shadow: 0 0 0 3px rgb(22 72 192 / 16%); }
+            .onboarding-categories .select2-dropdown { border-color: #adb8cc; border-radius: 8px; overflow: hidden; z-index: 1060; }
+            .onboarding-categories .select2-results__options { max-height: 16rem; overflow-y: auto; overscroll-behavior: contain; }
+            .onboarding-categories .select2-search--dropdown { padding: .5rem; }
+            .onboarding-categories .select2-search--dropdown .select2-search__field { min-height: 2.5rem; padding: .5rem .7rem; border: 1px solid #adb8cc; border-radius: 6px; }
+            .onboarding-categories .select2-results__option { padding: .55rem .75rem; }
+            .onboarding-categories .select2-results__option--highlighted[aria-selected] { background: #1648c0; }
+            .onboarding-categories .select2-selection__choice { max-width: 100%; }
+            .onboarding-categories .select2-selection__choice__display { overflow-wrap: anywhere; }
+        </style>
+        <script>
+            jQuery(function ($) {
+                $('.onboarding-categories .js-category-select').each(function () {
+                    $(this).select2({
+                        width: '100%',
+                        placeholder: $(this).data('placeholder'),
+                        closeOnSelect: !this.multiple
+                    });
+                });
+            });
+        </script>
+    @endif
+@endpush

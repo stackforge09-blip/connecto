@@ -40,15 +40,15 @@
                                     <div class="mt-2"><button id="cover-crop-again" type="button" class="btn btn-sm btn-outline-primary">Adjust crop</button></div>
                                 </div>
                             </div>
-                            <div class="col-md-6"><label class="form-label" for="primary_category_id">Primary category *</label><select id="primary_category_id" name="primary_category_id" class="form-select" required><option value="">Choose category</option>@foreach ($categories as $category)<option value="{{ $category->id }}" @selected(old('primary_category_id') == $category->id)>{{ $category->parent_id ? '↳ ' : '' }}{{ $category->name }}</option>@endforeach</select></div>
+                            <div class="col-md-6"><label class="form-label" for="primary_category_id">Primary category *</label><select id="primary_category_id" name="primary_category_id" class="form-select js-searchable-select" data-placeholder="Choose category" required><option value="">Choose category</option>@foreach ($categories as $category)<option value="{{ $category->id }}" @selected(old('primary_category_id') == $category->id)>{{ $category->parent_id ? '↳ ' : '' }}{{ $category->name }}</option>@endforeach</select></div>
                             <div class="col-md-6">
                                 <label class="form-label" for="owner_mode">Listing owner *</label>
-                                <select id="owner_mode" name="owner_mode" class="form-select @error('owner_mode') is-invalid @enderror">
+                                <select id="owner_mode" name="owner_mode" class="form-select js-searchable-select @error('owner_mode') is-invalid @enderror">
                                     <option value="existing" @selected(old('owner_mode', 'existing') === 'existing')>Choose existing owner</option>
                                     <option value="new" @selected(old('owner_mode') === 'new')>Add a new owner</option>
                                 </select>
                                 @error('owner_mode')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                                <div id="existing-owner-fields" class="mt-2"><label class="form-label small" for="owner_id">Existing business owner</label><select id="owner_id" name="owner_id" class="form-select @error('owner_id') is-invalid @enderror"><option value="">Assign business owner</option>@foreach ($owners as $owner)<option value="{{ $owner->id }}" @selected(old('owner_id') == $owner->id)>{{ $owner->name }} · {{ $owner->email }}</option>@endforeach</select>@error('owner_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                                <div id="existing-owner-fields" class="mt-2"><label class="form-label small" for="owner_id">Existing business owner</label><select id="owner_id" name="owner_id" class="form-select js-searchable-select @error('owner_id') is-invalid @enderror" data-placeholder="Assign business owner"><option value="">Assign business owner</option>@foreach ($owners as $owner)<option value="{{ $owner->id }}" @selected(old('owner_id') == $owner->id)>{{ $owner->name }} · {{ $owner->email }}</option>@endforeach</select>@error('owner_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
                                 <div id="new-owner-fields" class="mt-3" hidden>
                                     <div class="row g-2">
                                         <div class="col-12"><label class="form-label small" for="new_owner_name">Owner name</label><input id="new_owner_name" name="new_owner_name" value="{{ old('new_owner_name') }}" class="form-control @error('new_owner_name') is-invalid @enderror" maxlength="120">@error('new_owner_name')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
@@ -64,8 +64,8 @@
                     <div class="card mb-4">
                         <div class="card-header p-4"><span class="text-primary me-2"><i class="bi bi-geo-alt" aria-hidden="true"></i></span><span class="fw-bold">Location</span><div class="small text-muted mt-2">Choose the state first; the city list will narrow to matching locations.</div></div>
                         <div class="card-body p-4"><div class="row g-3">
-                            <div class="col-md-6"><label class="form-label" for="state_id">State / Union Territory *</label><select id="state_id" name="state_id" class="form-select" required><option value="">Choose state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected(old('state_id') == $state->id)>{{ $state->name }}</option>@endforeach</select></div>
-                            <div class="col-md-6"><label class="form-label" for="city_id">City *</label><select id="city_id" name="city_id" class="form-select" required><option value="">Choose city</option>@foreach ($cities as $city)<option value="{{ $city->id }}" data-state="{{ $city->state_id }}" @selected(old('city_id') == $city->id)>{{ $city->name }}</option>@endforeach</select></div>
+                            <div class="col-md-6"><label class="form-label" for="state_id">State / Union Territory *</label><select id="state_id" name="state_id" class="form-select js-searchable-select" data-placeholder="Choose state" required><option value="">Choose state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected(old('state_id') == $state->id)>{{ $state->name }}</option>@endforeach</select></div>
+                            <div class="col-md-6"><label class="form-label" for="city_id">City *</label><select id="city_id" name="city_id" class="form-select js-searchable-select" data-placeholder="Choose city" required><option value="">Choose city</option>@foreach ($cities as $city)<option value="{{ $city->id }}" data-state="{{ $city->state_id }}" @selected(old('city_id') == $city->id)>{{ $city->name }}</option>@endforeach</select></div>
                             <div class="col-md-8"><label class="form-label" for="address_line_1">Address line 1 *</label><input id="address_line_1" name="address_line_1" value="{{ old('address_line_1') }}" class="form-control" required maxlength="255"></div>
                             <div class="col-md-4"><label class="form-label" for="landmark">Landmark</label><input id="landmark" name="landmark" value="{{ old('landmark') }}" class="form-control" maxlength="180"></div>
                             <div class="col-md-8"><label class="form-label" for="address_line_2">Address line 2</label><input id="address_line_2" name="address_line_2" value="{{ old('address_line_2') }}" class="form-control" maxlength="255"></div>
@@ -88,7 +88,7 @@
 
                 <div class="col-lg-4">
                     <div class="card mb-4"><div class="card-header p-4"><span class="text-primary me-2"><i class="bi bi-shield-check" aria-hidden="true"></i></span><span class="fw-bold">Publishing controls</span></div><div class="card-body p-4">
-                        <label class="form-label" for="verification_status">Verification status *</label><select id="verification_status" name="verification_status" class="form-select mb-2" required><option value="unverified" @selected(old('verification_status', 'pending') === 'unverified')>Unverified</option><option value="pending" @selected(old('verification_status', 'pending') === 'pending')>Pending review</option><option value="verified" @selected(old('verification_status') === 'verified')>Verified & publish</option></select><div class="small text-muted">Verified listings publish immediately; other listings enter the review queue.</div>
+                        <label class="form-label" for="verification_status">Verification status *</label><select id="verification_status" name="verification_status" class="form-select js-searchable-select mb-2" required><option value="unverified" @selected(old('verification_status', 'pending') === 'unverified')>Unverified</option><option value="pending" @selected(old('verification_status', 'pending') === 'pending')>Pending review</option><option value="verified" @selected(old('verification_status') === 'verified')>Verified & publish</option></select><div class="small text-muted">Verified listings publish immediately; other listings enter the review queue.</div>
                     </div></div>
                     <div class="card mb-4"><div class="card-header p-4"><span class="text-primary me-2"><i class="bi bi-clock" aria-hidden="true"></i></span><span class="fw-bold">Business hours</span></div><div class="card-body p-4">@foreach (['monday'=>'Monday','tuesday'=>'Tuesday','wednesday'=>'Wednesday','thursday'=>'Thursday','friday'=>'Friday','saturday'=>'Saturday','sunday'=>'Sunday'] as $key => $label)<div class="input-group input-group-sm mb-2"><span class="input-group-text bg-light" style="width:92px">{{ $label }}</span><input name="business_hours[{{ $key }}]" value="{{ old('business_hours.'.$key) }}" class="form-control" placeholder="9:00 AM – 7:00 PM"></div>@endforeach</div></div>
                     <div class="card mb-4"><div class="card-header p-4"><span class="text-primary me-2"><i class="bi bi-star" aria-hidden="true"></i></span><span class="fw-bold">Directory rating</span></div><div class="card-body p-4"><label class="form-label" for="average_rating">Starting rating</label><input id="average_rating" name="average_rating" value="{{ old('average_rating', '0') }}" class="form-control" type="number" step="0.01" min="0" max="5"><div class="small text-muted mt-2">Only use a rating backed by an approved moderation decision.</div></div></div>
@@ -102,9 +102,33 @@
 
 @push('styles')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css">
+<style>
+    .select2-container--default .select2-selection--single { min-height: 2.9rem; border: 1px solid #adb8cc; border-radius: 10px; background: #fff; }
+    .select2-container--default .select2-selection--single .select2-selection__rendered { padding: .65rem 2.5rem .65rem .8rem; color: #17233c; line-height: 1.5rem; }
+    .select2-container--default .select2-selection--single .select2-selection__arrow { top: .65rem; right: .55rem; }
+    .select2-container--default.select2-container--focus .select2-selection--single,
+    .select2-container--default.select2-container--open .select2-selection--single { border-color: #1648c0; box-shadow: 0 0 0 3px rgb(22 72 192 / 16%); }
+    .select2-dropdown { border-color: #adb8cc; border-radius: 8px; overflow: hidden; z-index: 1060; }
+    .select2-results__options { max-height: 16rem !important; overflow-y: auto; overscroll-behavior: contain; }
+    .select2-search--dropdown { padding: .5rem; }
+    .select2-search--dropdown .select2-search__field { min-height: 2.5rem; padding: .5rem .7rem; border: 1px solid #adb8cc; border-radius: 6px; }
+    .select2-results__option { padding: .55rem .75rem; }
+    .select2-results__option--highlighted[aria-selected] { background: #1648c0; }
+</style>
 @endpush
 
 @push('scripts')
+<script>
+jQuery(function ($) {
+    $('.js-searchable-select').each(function () {
+        $(this).select2({
+            width: '100%',
+            placeholder: $(this).data('placeholder'),
+            minimumResultsForSearch: 0
+        });
+    });
+});
+</script>
 <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -203,17 +227,18 @@ document.addEventListener('DOMContentLoaded', function () {
 document.addEventListener('DOMContentLoaded', function () {
     const state = document.getElementById('state_id');
     const city = document.getElementById('city_id');
-    const selected = city.value;
     function filterCities() {
         const stateId = state.value;
+        const selected = city.value;
         let visibleSelected = false;
         Array.from(city.options).forEach(function (option, index) {
             if (index === 0) return;
             const visible = !stateId || option.dataset.state === stateId;
-            option.hidden = !visible;
+            option.disabled = !visible;
             if (visible && option.value === selected) visibleSelected = true;
         });
-        if (!visibleSelected && city.options[city.selectedIndex]?.hidden) city.value = '';
+        if (selected && !visibleSelected) city.value = '';
+        $(city).trigger('change.select2');
     }
     state.addEventListener('change', filterCities);
     filterCities();
