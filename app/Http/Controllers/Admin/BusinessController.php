@@ -15,6 +15,7 @@ use App\Models\Category;
 use App\Models\City;
 use App\Models\State;
 use App\Models\User;
+use App\Rules\IndianMobileNumber;
 use App\Services\SubscriptionEntitlementService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\DB;
@@ -113,10 +114,155 @@ class BusinessController extends Controller
         return view('admin.businesses', ['businesses' => $query->paginate(20)->withQueryString()]);
     }
 
+    public function edit(Business $business): View
+    {
+        Gate::authorize('access-admin-dashboard');
+
+        return view('admin.businesses.edit', [
+            'business' => $business,
+            'categories' => Category::query()->active()->ordered()->get(),
+            'states' => State::query()->active()->ordered()->get(),
+            'cities' => City::query()->active()->orderBy('name')->get(['id', 'state_id', 'name']),
+        ]);
+    }
+
+    public function update(Request $request, Business $business): RedirectResponse
+    {
+        Gate::authorize('access-admin-dashboard');
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'min:3', 'max:180'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'primary_category_id' => ['required', 'integer', 'exists:categories,id'],
+            'state_id' => ['required', 'integer', 'exists:states,id'],
+            'city_id' => ['required', 'integer', 'exists:cities,id'],
+            'address_line_1' => ['required', 'string', 'max:255'],
+            'address_line_2' => ['nullable', 'string', 'max:255'],
+            'landmark' => ['nullable', 'string', 'max:180'],
+            'pincode' => ['required', 'regex:/^[1-9]\\d{5}$/'],
+            'primary_phone' => ['required', 'string', new IndianMobileNumber()],
+            'whatsapp_number' => ['nullable', 'string', new IndianMobileNumber()],
+            'email' => ['nullable', 'email:rfc', 'max:150'],
+            'website_url' => ['nullable', 'url:http,https', 'max:255'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'average_rating' => ['nullable', 'numeric', 'between:0,5'],
+            'verification_status' => ['required', 'in:unverified,pending,verified,rejected'],
+            'business_hours' => ['nullable', 'array'],
+            'business_hours.*' => ['nullable', 'string', 'max:80'],
+            'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        ]);
+
+        $city = City::query()->findOrFail($data['city_id']);
+        if ((int) $city->state_id !== (int) $data['state_id']) {
+            return back()->withErrors(['city_id' => 'The selected city does not belong to the selected state.'])->withInput();
+        }
+
+        $old = $business->only([
+            'name', 'description', 'primary_category_id', 'state_id', 'city_id', 'address_line_1',
+            'address_line_2', 'landmark', 'pincode', 'primary_phone', 'whatsapp_number', 'email',
+            'website_url', 'latitude', 'longitude', 'average_rating', 'verification_status', 'status',
+        ]);
+        $verification = VerificationStatus::from($data['verification_status']);
+        $fields = collect($data)->except('cover_image', 'verification_status')->all();
+        $fields['verification_status'] = $verification;
+        if ($request->hasFile('cover_image')) {
+            $fields['cover_image_path'] = $request->file('cover_image')->store('businesses/covers', 'public');
+        }
+        if ($verification === VerificationStatus::Verified) {
+            $fields['status'] = BusinessStatus::Published;
+            $fields['verified_at'] = $business->verified_at ?? now();
+        } elseif ($verification === VerificationStatus::Rejected) {
+            $fields['status'] = BusinessStatus::Draft;
+            $fields['verified_at'] = null;
+        } else {
+            $fields['status'] = BusinessStatus::PendingReview;
+            $fields['verified_at'] = null;
+        }
+
+        DB::transaction(function () use ($business, $fields, $request, $old): void {
+            $business->update($fields);
+            if ((int) $old['primary_category_id'] !== (int) $business->primary_category_id) {
+                $business->categories()->updateExistingPivot($old['primary_category_id'], ['is_primary' => false]);
+            }
+            $business->categories()->syncWithoutDetaching([$business->primary_category_id => ['is_primary' => true]]);
+            AuditLog::record('admin.business.updated', $business, $request->user(), $old, $business->only(array_keys($old)));
+        });
+
+        return redirect()->route('admin.businesses.show', $business)->with('status', 'Business listing updated successfully.');
+    }
+
     public function show(Business $business): View
     {
         Gate::authorize('access-admin-dashboard');
         return view('admin.business-show', ['business' => $business->load(['owner', 'primaryCategory', 'city.state', 'locality', 'subscriptions.membershipPlan', 'moderationCases'])]);
+    }
+
+    public function destroy(Request $request, Business $business): RedirectResponse
+    {
+        Gate::authorize('access-admin-dashboard');
+
+        $snapshot = [
+            'name' => $business->name,
+            'slug' => $business->slug,
+            'owner_id' => $business->owner_id,
+            'status' => $business->status->value,
+            'verification_status' => $business->verification_status->value,
+        ];
+
+        $business->delete();
+        AuditLog::record('admin.business.deleted', $business, $request->user(), $snapshot, ['deleted_at' => $business->deleted_at]);
+
+        return redirect()->route('admin.businesses.index')->with('status', 'Business listing deleted.');
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        Gate::authorize('access-admin-dashboard');
+
+        $data = $request->validate([
+            'business_ids' => ['required', 'array', 'min:1', 'max:100'],
+            'business_ids.*' => ['required', 'integer', 'distinct', 'exists:businesses,id'],
+        ]);
+        $businesses = Business::query()->whereIn('id', $data['business_ids'])->get();
+        if ($businesses->count() !== count($data['business_ids'])) {
+            return back()->withErrors(['business_ids' => 'One or more selected listings are no longer available.']);
+        }
+
+        DB::transaction(function () use ($businesses, $request): void {
+            foreach ($businesses as $business) {
+                $snapshot = [
+                    'name' => $business->name,
+                    'slug' => $business->slug,
+                    'owner_id' => $business->owner_id,
+                    'status' => $business->status->value,
+                    'verification_status' => $business->verification_status->value,
+                ];
+                $business->delete();
+                AuditLog::record('admin.business.deleted', $business, $request->user(), $snapshot, ['deleted_at' => $business->deleted_at]);
+            }
+        });
+
+        return redirect()->route('admin.businesses.index')->with('status', $businesses->count().' business listing(s) deleted.');
+    }
+
+    public function toggleAvailability(Request $request, Business $business): RedirectResponse
+    {
+        Gate::authorize('access-admin-dashboard');
+
+        if (! in_array($business->status, [BusinessStatus::Published, BusinessStatus::Suspended], true)) {
+            return back()->withErrors(['status' => 'Only published or suspended listings can be activated or deactivated.']);
+        }
+        if ($business->status === BusinessStatus::Suspended && $business->verification_status !== VerificationStatus::Verified) {
+            return back()->withErrors(['status' => 'Verify this listing before activating it.']);
+        }
+
+        $oldStatus = $business->status->value;
+        $newStatus = $business->status === BusinessStatus::Published ? BusinessStatus::Suspended : BusinessStatus::Published;
+        $business->forceFill(['status' => $newStatus])->save();
+        AuditLog::record('admin.business.availability_changed', $business, $request->user(), ['status' => $oldStatus], ['status' => $newStatus->value]);
+
+        return back()->with('status', $newStatus === BusinessStatus::Published ? 'Business listing activated.' : 'Business listing deactivated.');
     }
 
     public function moderate(Request $request, Business $business): RedirectResponse

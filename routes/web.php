@@ -167,6 +167,11 @@ Route::prefix('admin')
         Route::get('/businesses', [AdminBusinessController::class, 'index'])->name('businesses.index');
         Route::get('/businesses/create', [AdminBusinessController::class, 'create'])->name('businesses.create');
         Route::post('/businesses', [AdminBusinessController::class, 'store'])->name('businesses.store');
+        Route::get('/businesses/{business}/edit', [AdminBusinessController::class, 'edit'])->name('businesses.edit');
+        Route::patch('/businesses/{business}', [AdminBusinessController::class, 'update'])->name('businesses.update');
+        Route::delete('/businesses/bulk', [AdminBusinessController::class, 'bulkDestroy'])->name('businesses.bulk-destroy');
+        Route::patch('/businesses/{business}/availability', [AdminBusinessController::class, 'toggleAvailability'])->name('businesses.availability');
+        Route::delete('/businesses/{business}', [AdminBusinessController::class, 'destroy'])->name('businesses.destroy');
         Route::get('/businesses/{business}', [AdminBusinessController::class, 'show'])->name('businesses.show');
         Route::patch('/businesses/{business}/moderate', [AdminBusinessController::class, 'moderate'])->name('businesses.moderate');
         Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
